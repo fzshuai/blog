@@ -1,0 +1,59 @@
+# 自动发布：把内容推送到 source 分支后，由 GitHub 生成站点并发布到 GitHub Pages。
+# 运行记录与日志在仓库页面的 Actions 标签页查看。
+name: 发布到 GitHub Pages
+
+on:
+  push:
+    branches: [source]
+  workflow_dispatch:
+
+# 最小权限：读取仓库内容、写入 Pages、校验部署来源
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 同一时刻只跑一次发布，且不打断正在进行的发布
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 取出源码
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: 安装 Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: 安装依赖
+        run: npm ci
+
+      - name: 生成站点并自检
+        run: npm run check
+
+      - name: 读取并开启 Pages 配置
+        uses: actions/configure-pages@v6
+
+      - name: 上传生成结果
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: ./public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 发布到 GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

@@ -1,0 +1,13 @@
+.DS_Store
+Thumbs.db
+db.json
+*.log
+node_modules/
+public/
+.deploy*/
+_multiconfig.yml
+
+# 本地开发工具与流程文档，不属于博客内容
+.claude/
+.tsie/
+code_copilot/

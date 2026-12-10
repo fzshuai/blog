@@ -1,0 +1,41 @@
+# Fluid 主题覆盖配置
+# 这里只写需要覆盖主题默认值的项；完整的配置项与说明见：
+#   node_modules/hexo-theme-fluid/_config.yml
+#   https://hexo.fluid-dev.com/docs/guide/
+
+navbar:
+  # 导航栏左侧标题。留空时显示站点配置（_config.yml）中的 title；主题默认值是 "Fluid"
+  blog_title: ""
+
+# 页脚：显示站点总访问量与访客数。来源是不蒜子，不需要注册账号
+footer:
+  statistics:
+    enable: true
+    source: busuanzi
+
+post:
+  meta:
+    # 文章标题下方显示这篇文章的阅读数。来源是不蒜子，不需要注册账号
+    views:
+      enable: true
+      source: busuanzi
+  comments:
+    # 文章页底部显示评论区。utterances：读者用 GitHub 账号登录后评论，评论保存在仓库的 Issues 中。
+    # 使用前需要先为 GitHub 仓库安装 utterances 应用，步骤见 README.md
+    enable: true
+    type: utterances
+
+# utterances 评论配置
+utterances:
+  # 存放评论的公开仓库
+  repo: fzshuai/blog
+  # 每篇文章按页面地址对应一个 issue
+  issue_term: pathname
+
+# 站内搜索：在导航栏的搜索框里按关键词查找文章。搜索索引在生成站点时产出，不依赖外部服务
+search:
+  enable: true
+  path: /local-search.xml
+  # 搜索范围：文章的标题、分类、标签和正文
+  field: post
+  content: true

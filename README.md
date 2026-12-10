@@ -1,0 +1,183 @@
+# Fzshuai 的博客
+
+基于 [Hexo](https://hexo.io/) 与 [Fluid](https://github.com/fluid-dev/hexo-theme-fluid) 的个人博客。文章以 Markdown 书写，推送到 `source` 分支后由 GitHub Actions 自动生成站点并发布到 GitHub Pages。
+
+- 线上地址：<https://fzshuai.github.io/blog/>
+- 源码分支：`source`。仓库里只有这一个分支，保存的是文章与配置，不含生成结果
+
+## 目录结构
+
+| 路径 | 用途 |
+|---|---|
+| `.github/workflows/pages.yml` | 自动发布流程 |
+| `_config.yml` | 站点配置：标题、副标题、作者、语言、地址 |
+| `_config.fluid.yml` | 主题配置，只写需要覆盖的项；完整的配置项见 `node_modules/hexo-theme-fluid/_config.yml` |
+| `scaffolds/post.md` | 新建文章时使用的文件头模板 |
+| `source/_posts/` | 文章（Markdown） |
+| `source/about/index.md` | 关于页 |
+| `source/images/` | 图片（按需自行创建） |
+| `tools/check-site.mjs` | 自检脚本，检查生成结果是否完整 |
+| `tools/check-site.test.mjs` | 自检脚本的测试 |
+| `package.json`、`package-lock.json` | 依赖与命令 |
+
+## 环境要求
+
+- Git
+- Node.js 20.19 或更高版本
+- 可选：Hexo 命令行，`npm install -g hexo-cli`。不安装的话，用下文列出的 `npm run ...` 等价命令即可
+
+## 首次获取与恢复
+
+换电脑或文件丢失时，按下面的步骤恢复，文章与配置会和推送时一致：
+
+```bash
+git clone -b source git@github.com:fzshuai/blog.git blog
+cd blog
+npm ci
+npm run check      # 生成站点并自检
+npm run server     # 本地预览
+```
+
+## 日常写作
+
+### 新建文章
+
+```bash
+hexo new "文章标题"        # 等价命令：npm run new -- "文章标题"
+```
+
+命令会在 `source/_posts/` 下生成 `文章标题.md`，文件头已填好标题和日期。打开它补充分类、标签、摘要，然后书写正文。
+
+### 文章文件头
+
+文件开头两行 `---` 之间是文件头信息：
+
+```markdown
+---
+title: Markdown 写法示例
+date: 2026-12-10 10:00:00
+categories: [教程]
+tags: [Markdown, Hexo]
+excerpt: 显示在首页文章列表里的摘要。
+---
+```
+
+| 字段 | 必填 | 说明 |
+|---|---|---|
+| `title` | 是 | 文章标题。标题里含有冒号时，整个标题要用引号包住 |
+| `date` | 是 | 发表日期，`hexo new` 会自动填写 |
+| `categories` | 否 | 分类，一般填一个 |
+| `tags` | 否 | 标签，可以填多个 |
+| `excerpt` | 否 | 摘要，显示在首页列表；不填则自动截取正文开头 |
+| `comments` | 否 | 写 `comments: false` 可关闭这一篇文章的评论 |
+
+### 插入图片
+
+把图片放进 `source/images/` 目录，在文章里这样引用：
+
+```markdown
+![图片说明](/images/图片文件名.png)
+```
+
+地址不用带 `/blog/` 前缀，生成站点时会自动加上。
+
+### 本地预览
+
+```bash
+hexo server        # 等价命令：npm run server
+```
+
+然后打开 <http://localhost:4000/blog/>。修改文章后保存，页面会自动刷新。预览时评论和访问量数字不一定准确，以线上为准。
+
+## 发布
+
+本地预览确认无误后，提交并推送：
+
+```bash
+git add -A
+git commit -m "新增文章：文章标题"
+git push
+```
+
+推送完成后，GitHub 会自动生成站点并发布，通常几分钟内生效。**不需要在本机执行部署命令。**
+
+### 查看发布状态
+
+打开仓库的 Actions 页面：<https://github.com/fzshuai/blog/actions>。最新一条记录显示绿色对勾，表示发布成功。
+
+### 发布失败时怎么办
+
+1. 在 Actions 页面点开失败的那次运行，展开标红的步骤查看日志。
+2. 在本机修改后，先运行 `npm run check` 自测。
+3. 再次提交并推送。
+
+发布失败期间，线上保持上一次成功发布的版本，读者不受影响。
+
+## 开通评论
+
+评论使用 [utterances](https://utteranc.es)：读者用 GitHub 账号登录后发表评论，评论保存在仓库的 Issues 中，每篇文章对应一个 issue。
+
+首次使用需要为仓库安装 utterances 应用：
+
+1. 打开 <https://github.com/apps/utterances>，点击 Install（已安装过则点击 Configure）。
+2. 选择 **Only select repositories**，选中 `blog` 仓库。
+3. 点击 Install 完成安装。
+
+之后读者在任意文章的底部都能看到评论区。要关闭某一篇文章的评论，在它的文件头加上 `comments: false`。
+
+## 常见问题
+
+### 启动预览时提示 4000 端口被占用
+
+换一个端口启动：`hexo server -p 4001`。或者在终端查出占用端口的进程后关闭它：
+
+```bash
+netstat -ano | findstr 4000
+taskkill /f /pid <进程号>
+```
+
+### 推送时提示 Permission denied (publickey)
+
+本机还没有配置 GitHub 的 SSH 密钥。先确认 `ssh -T git@github.com` 能看到问候语；看不到的话，把本机的 SSH 公钥（如 `~/.ssh/id_rsa.pub`）内容添加到 GitHub 的 Settings → SSH and GPG keys。
+
+### 推送被拒绝，提示 GH013 或 Repository rule violations
+
+推送的内容里被 GitHub 检测到疑似密钥（令牌、私钥等）。按错误信息里给出的链接查看是哪个文件，把密钥从文件和提交历史中去掉后再推送。
+
+### 打开线上地址是 404
+
+依次检查：
+
+1. 仓库的 Settings → Pages 中，**Build and deployment → Source** 是否为 **GitHub Actions**，不是就改过来。
+2. Actions 页面最近一次发布是否成功。
+3. 刚发布完的几分钟内可能有延迟，稍后刷新。
+
+### 自动发布失败
+
+常见原因：
+
+- 文章文件头写错：两行 `---` 之间的内容格式有误（例如标题里的冒号没有用引号包住），日志会指出出错的文件。
+- 配置文件写错：`_config.yml` 或 `_config.fluid.yml` 中同一个键出现了两次。
+- 自检未通过：日志中会逐条列出失败项，按提示修正。
+
+### 本地生成报错，不知道是哪篇文章
+
+Hexo 的报错信息里会带文件路径。也可以运行 `npm run check` 查看具体的失败项。
+
+### 访问量数字不显示或数值异常
+
+访问统计来自不蒜子，它是第三方免费服务，偶尔不稳定，计数也可能被重置。本地预览时数字会偏大，属正常现象。它只用于页面展示，不影响其他功能。
+
+### 评论区不显示
+
+- 确认已按“开通评论”一节为仓库安装 utterances 应用。
+- 评论区在页面滚动到底部时才加载，需要网络能访问 `utteranc.es` 和 `github.com`。
+- 本地预览时可能无法登录评论，以线上为准。
+
+## 自检
+
+```bash
+npm run check
+```
+
+这条命令会生成站点并检查：必需的页面是否齐全、每篇文章是否有对应页面并进入搜索索引、站内链接是否有效、评论与访问量标记是否在位、依赖地址是否来自公共源。发布流程在发布前也会执行同样的检查。
