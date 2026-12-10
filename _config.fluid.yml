@@ -39,3 +39,8 @@ search:
   # 搜索范围：文章的标题、分类、标签和正文
   field: post
   content: true
+
+# 首页横幅里的大字。留空时显示站点配置（_config.yml）中的 subtitle，避免出现主题自带的示例文案
+index:
+  slogan:
+    text: ""
