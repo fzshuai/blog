@@ -160,6 +160,14 @@ taskkill /f /pid <进程号>
 - 配置文件写错：`_config.yml` 或 `_config.fluid.yml` 中同一个键出现了两次。
 - 自检未通过：日志中会逐条列出失败项，按提示修正。
 
+### 部署失败，提示 Branch "source" is not allowed to deploy to github-pages
+
+GitHub 的 `github-pages` 环境默认只允许默认分支部署。处理办法：
+
+1. 打开仓库的 Settings → Environments，点开 **github-pages**。
+2. 找到 **Deployment branches and tags**，点击 **Add deployment branch or tag rule**，填入 `source` 并保存。
+3. 到 Actions 页面点开失败的运行，点击 **Re-run all jobs**。
+
 ### 本地生成报错，不知道是哪篇文章
 
 Hexo 的报错信息里会带文件路径。也可以运行 `npm run check` 查看具体的失败项。
