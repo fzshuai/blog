@@ -27,14 +27,17 @@ const SEARCH_MARKER = 'local-search-input';
 // lockfile 中的包地址必须来自这个公共源
 const PUBLIC_REGISTRY = 'https://registry.npmjs.org/';
 
-// 读取 _config.yml 中的 root（站点根路径），例如 /blog/
-function readRoot(siteDir) {
+// 关于页相对 public/ 的路径
+const ABOUT_PAGE = 'about/index.html';
+
+// 读取 _config.yml 中某个单行配置项的值（去掉行尾注释与两侧引号），例如 root、author
+function readSetting(siteDir, key) {
   const config = readFileSync(join(siteDir, '_config.yml'), 'utf8');
-  const match = config.match(/^root:[ \t]*(\S+)/m);
+  const match = config.match(new RegExp(`^${key}:[ \\t]*(.+)$`, 'm'));
   if (!match) {
-    throw new Error('无法从 _config.yml 读取 root 配置');
+    throw new Error(`无法从 _config.yml 读取 ${key} 配置`);
   }
-  return match[1];
+  return match[1].trim().replace(/\s+#.*$/, '').replace(/^["']|["']$/g, '').trim();
 }
 
 // 解析 Markdown 文件头中的 title 与 comments
@@ -82,28 +85,54 @@ function readSearchEntries(xml) {
   return entries;
 }
 
-// 列出页面中引用的站内地址（以站点根路径开头的 href 与 src）
-function listInternalUrls(html, root) {
-  const pattern = new RegExp(`(?:href|src)="(${root.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}[^"#?]+)"`, 'g');
-  return Array.from(html.matchAll(pattern), (found) => found[1]);
-}
-
-// 判断一个站内地址在 public/ 下是否有对应的文件。
-// 页面里的中文地址是百分号编码的（如 %E6%95%99%E7%A8%8B 对应“教程”），需要先还原成字符再去磁盘上查找。
-function urlExists(publicDir, root, url) {
+// 把页面里的站内地址换算成 public/ 下的相对路径：先还原百分号编码，再去掉站点根路径，目录地址补上 index.html。
+// 中文地址在页面和搜索索引里是百分号编码的（如 %E6%95%99%E7%A8%8B 对应“教程”），而磁盘上的目录名是中文，所以必须先还原。
+// 编码不合法（例如孤立的 %）时返回 null，由调用方记为失败项。
+function toPublicPath(root, url) {
   let decoded;
   try {
     decoded = decodeURI(url);
   } catch (error) {
-    // 编码不合法（例如孤立的 %）时按无效地址处理，由调用方记为失败项；其他异常照常抛出
+    // 只把编码错误转成失败项；其他异常照常抛出，不吞掉
     if (!(error instanceof URIError)) {
       throw error;
     }
-    return false;
+    return null;
   }
   let rel = decoded.slice(root.length);
   if (rel === '' || rel.endsWith('/')) {
     rel += 'index.html';
+  }
+  return rel;
+}
+
+// 列出页面中引用的站内地址：href、src、srcset 属性，以及样式里的 url(...)，只要它以站点根路径开头
+function listInternalUrls(html, root) {
+  const rootPattern = root.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
+  const attributePattern = new RegExp(`(href|src|srcset)=["'](${rootPattern}[^"']+)["']`, 'g');
+  const cssPattern = new RegExp(`url\\(["']?(${rootPattern}[^"')]+)["']?\\)`, 'g');
+  const urls = [];
+  for (const found of html.matchAll(attributePattern)) {
+    if (found[1] === 'srcset') {
+      // srcset 可以有多个候选，用逗号分隔，每个候选是“地址 描述”
+      for (const candidate of found[2].split(',')) {
+        urls.push(candidate.trim().split(/\s+/)[0]);
+      }
+    } else {
+      urls.push(found[2].split(/[?#]/)[0]);
+    }
+  }
+  for (const found of html.matchAll(cssPattern)) {
+    urls.push(found[1].trim());
+  }
+  return urls;
+}
+
+// 判断一个站内地址在 public/ 下是否有对应的文件
+function urlExists(publicDir, root, url) {
+  const rel = toPublicPath(root, url);
+  if (rel === null) {
+    return false;
   }
   const file = join(publicDir, rel);
   if (!existsSync(file)) {
@@ -114,12 +143,13 @@ function urlExists(publicDir, root, url) {
 
 /**
  * 对站点目录执行自检。
- * Implements: AC-06、AC-10、AC-11、AC-17
+ * Implements: AC-10、AC-11、AC-17；并为 AC-04、AC-06、AC-08 提供部分证据（这些条目的其余部分由人工验证）
  * @param {{ siteDir: string }} options 站点目录，需包含 _config.yml、source/、public/、package-lock.json
  * @returns {{ passed: number, failures: string[] }} 通过的检查项数量与全部失败说明
  */
 export function runChecks({ siteDir }) {
-  const root = readRoot(siteDir);
+  const root = readSetting(siteDir, 'root');
+  const author = readSetting(siteDir, 'author');
   let passed = 0;
   const failures = [];
   const check = (ok, message) => {
@@ -168,7 +198,11 @@ export function runChecks({ siteDir }) {
       failures.push(`搜索索引中的地址缺少根路径 ${root}: ${post.title}（${entry.url}）`);
       continue;
     }
-    const rel = `${entry.url.slice(root.length)}index.html`;
+    const rel = toPublicPath(root, entry.url);
+    if (rel === null) {
+      failures.push(`搜索索引中的地址编码不合法: ${post.title}（${entry.url}）`);
+      continue;
+    }
     if (!existsSync(publicFile(rel))) {
       failures.push(`缺少文章页: public/${rel}`);
       continue;
@@ -185,8 +219,16 @@ export function runChecks({ siteDir }) {
     check(!html.includes(doubledRoot), `首页 public/${home} 出现重复的根路径 ${doubledRoot}`);
   }
 
-  // V-03：首页与各文章页引用的站内地址都有对应的文件
-  const pages = [home, ...postPages.map((item) => item.rel)].filter((rel) => existsSync(publicFile(rel)));
+  // 关于页显示的名称应是站点作者，而不是主题自带的名称
+  if (existsSync(publicFile(ABOUT_PAGE))) {
+    const html = readFileSync(publicFile(ABOUT_PAGE), 'utf8');
+    const name = html.match(/<div class="about-name">([^<]*)<\/div>/);
+    check(name !== null && name[1].trim() === author, `关于页 public/${ABOUT_PAGE} 显示的名称不是站点作者「${author}」`);
+  }
+
+  // V-03：全部必需页面与各文章页引用的站内地址都有对应的文件
+  const pages = [...REQUIRED_PAGES, ...postPages.map((item) => item.rel)]
+    .filter((rel) => existsSync(publicFile(rel)));
   for (const rel of pages) {
     const html = readFileSync(publicFile(rel), 'utf8');
     for (const url of listInternalUrls(html, root)) {
