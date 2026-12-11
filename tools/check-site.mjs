@@ -1,7 +1,7 @@
 // 站点自检脚本。用法：node tools/check-site.mjs [站点目录]
 //
 // 在 `hexo generate` 之后运行，检查 public/ 下的生成结果是否完整、关键功能是否就位。
-// 对应 plan.md 5.2 的自检用例 V-01～V-13。只使用 Node 内置模块。
+// 对应 plan.md 5.2 的自检用例 V-01～V-15。只使用 Node 内置模块。
 // 页面标记按 Butterfly 主题的生成结果书写；更换主题时需要同步更新。
 //
 // 注意：本文件不能放进 scripts/ 目录，Hexo 会把那个目录下的文件当作插件加载。
@@ -39,6 +39,9 @@ const SAMPLE_MARKERS = [
 const EXTERNAL_ASSETS_ALLOWED = [
   '//busuanzi.ibruce.info/',
 ];
+
+// 判断一个地址是否指向图片文件
+const IMAGE_FILE = /\.(png|jpe?g|gif|svg|webp|avif|ico)(\?.*)?$/i;
 
 // 读取 _config.yml 中某个单行配置项的值（去掉行尾注释与两侧引号），例如 root
 function readSetting(siteDir, key) {
@@ -263,6 +266,15 @@ export function runChecks({ siteDir }) {
         check(homeText.includes(toPlainText(post.description)), `首页 public/${home} 没有显示文章「${post.title}」的摘要: ${post.description}`);
       }
     }
+
+    // V-14：每张文章卡片都有封面
+    const coverCount = (html.match(/<div class="post_cover[\s"]/g) || []).length;
+    check(coverCount >= postPages.length, `首页 public/${home} 的文章卡片缺少封面: 共 ${postPages.length} 篇文章，只有 ${coverCount} 张封面`);
+
+    // V-15：头像是指向存在图片文件的地址（配置写错时主题会输出站点首页的地址，那是打不开的图片）
+    const avatar = html.match(/<div class="avatar-img">\s*<img\b[^>]*\bsrc="([^"]+)"/);
+    const avatarUrl = avatar ? avatar[1] : '';
+    check(IMAGE_FILE.test(avatarUrl) && urlExists(publicDir, root, avatarUrl), `首页 public/${home} 的头像图片不存在或不是图片文件: ${avatarUrl || '（没有找到头像）'}`);
   }
 
   // V-03、V-11、V-12：检查范围是全部必需页面与各文章页

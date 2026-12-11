@@ -1,6 +1,6 @@
 // 自检脚本的测试。运行方式：node --test tools/check-site.test.mjs
 //
-// 对应 plan.md 5.2 的自检用例：V-01～V-12。
+// 对应 plan.md 5.2 的自检用例：V-01～V-15。
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
@@ -27,10 +27,28 @@ function page(body, head = '<link href="/blog/css/main.css"><script src="/blog/j
   return `<html><head>${head}</head><body>${body}</body></html>`;
 }
 
-// 首页正文：含第一篇文章的摘要，以及一个中文分类的链接（地址是百分号编码的，对应磁盘上的中文目录）
+// 首页正文的第一段是第一篇文章的摘要
 const FIRST_POST_DESCRIPTION = '这是第一篇文章的摘要。';
-const HOME_BODY = `<span id="${SITE_PV_MARKER}"></span><a id="${SEARCH_MARKER}">搜索</a>`
-  + `<p>${FIRST_POST_DESCRIPTION}</p><a href="/blog/about/">关于</a><a href="/blog/categories/%E6%95%99%E7%A8%8B/">教程</a>`;
+
+// 首页文章卡片的封面与侧栏头像（写法与 Butterfly 主题的生成结果一致）
+const AVATAR_BLOCK = '<div class="avatar-img"><img src="/blog/images/avatar.png" alt="avatar"/></div>';
+const THIRD_COVER = `<div class="post_cover right"><a href="${THIRD_POST_URL}"><img class="post-bg" src="/blog/images/covers/third.svg" alt="第三篇文章"></a></div>`;
+const COVERS = [
+  '<div class="post_cover left"><a href="/blog/2026/12/10/first/"><img class="post-bg" src="/blog/images/covers/first.svg" alt="第一篇文章"></a></div>',
+  '<div class="post_cover right"><a href="/blog/2026/12/10/second/"><img class="post-bg" src="/blog/images/covers/second.svg" alt="第二篇文章"></a></div>',
+  THIRD_COVER,
+].join('');
+
+// 首页正文：封面、头像、访问量标记、搜索入口、第一篇文章的摘要，
+// 以及一个中文分类的链接（地址是百分号编码的，对应磁盘上的中文目录）
+function homeBody({ pv = true, search = true } = {}) {
+  return `${COVERS}${AVATAR_BLOCK}`
+    + (pv ? `<span id="${SITE_PV_MARKER}"></span>` : '')
+    + (search ? `<a id="${SEARCH_MARKER}">搜索</a>` : '')
+    + `<p>${FIRST_POST_DESCRIPTION}</p><a href="/blog/about/">关于</a>`
+    + `<a href="/blog/categories/%E6%95%99%E7%A8%8B/">教程</a>`;
+}
+const HOME_BODY = homeBody();
 const POST_BODY = `${COMMENT_MARKER}<span id="${PAGE_PV_MARKER}"></span>`;
 
 // 构造一个完整、正确的站点目录。三篇文章中第二篇关闭了评论，第三篇的目录名是中文。
@@ -73,6 +91,10 @@ function createSite(t) {
   write('public/css/main.css', '');
   write('public/js/main.js', '');
   write('public/img/default.png', '');
+  write('public/images/avatar.png', '');
+  for (const name of ['first', 'second', 'third']) {
+    write(`public/images/covers/${name}.svg`, '');
+  }
   write('public/index.html', page(HOME_BODY, `<script src="${BUSUANZI_SCRIPT}"></script>`));
   write(FIRST_POST, page(POST_BODY));
   write(SECOND_POST, page(`<span id="${PAGE_PV_MARKER}"></span>`));
@@ -124,8 +146,28 @@ const negativeCases = [
   },
   {
     name: '首页缺少统计标记',
-    mutate: (site) => site.write('public/index.html', page(`<a id="${SEARCH_MARKER}">搜索</a>`)),
+    mutate: (site) => site.write('public/index.html', page(homeBody({ pv: false }))),
     expect: 'public/index.html',
+  },
+  {
+    name: '首页有一张文章卡片没有封面（V-14）',
+    mutate: (site) => site.write('public/index.html', page(HOME_BODY.replace(THIRD_COVER, ''))),
+    expect: '文章卡片缺少封面',
+  },
+  {
+    name: '首页没有头像（V-15）',
+    mutate: (site) => site.write('public/index.html', page(HOME_BODY.replace(AVATAR_BLOCK, ''))),
+    expect: '头像图片不存在',
+  },
+  {
+    name: '头像地址不是图片文件（V-15）',
+    mutate: (site) => site.write('public/index.html', page(HOME_BODY.replace('/blog/images/avatar.png', '/blog/'))),
+    expect: '头像图片不存在',
+  },
+  {
+    name: '头像图片不存在（V-15）',
+    mutate: (site) => site.write('public/index.html', page(HOME_BODY.replace('/blog/images/avatar.png', '/blog/images/missing.png'))),
+    expect: '头像图片不存在',
   },
   {
     name: '首页没有显示文章的摘要（V-13）',
@@ -134,7 +176,7 @@ const negativeCases = [
   },
   {
     name: '首页缺少搜索标记',
-    mutate: (site) => site.write('public/index.html', page(`<span id="${SITE_PV_MARKER}"></span>`)),
+    mutate: (site) => site.write('public/index.html', page(homeBody({ search: false }))),
     expect: 'public/index.html',
   },
   {
