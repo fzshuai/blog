@@ -1,7 +1,8 @@
 // 站点自检脚本。用法：node tools/check-site.mjs [站点目录]
 //
 // 在 `hexo generate` 之后运行，检查 public/ 下的生成结果是否完整、关键功能是否就位。
-// 对应 plan.md 5.2 的自检用例 V-01～V-08。只使用 Node 内置模块。
+// 对应 plan.md 5.2 的自检用例 V-01～V-13。只使用 Node 内置模块。
+// 页面标记按 Butterfly 主题的生成结果书写；更换主题时需要同步更新。
 //
 // 注意：本文件不能放进 scripts/ 目录，Hexo 会把那个目录下的文件当作插件加载。
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
@@ -15,22 +16,31 @@ const REQUIRED_PAGES = [
   'tags/index.html',
   'about/index.html',
   '404.html',
-  'local-search.xml',
+  'search.xml',
 ];
 
-// 各功能在生成页面中留下的标记
+// 各功能在生成页面中留下的标记（Butterfly 主题）
 const COMMENT_MARKER = 'https://utteranc.es/client.js';
-const SITE_PV_MARKER = 'busuanzi_container_site_pv';
-const PAGE_PV_MARKER = 'busuanzi_container_page_pv';
-const SEARCH_MARKER = 'local-search-input';
+const SITE_PV_MARKER = 'busuanzi_value_site_pv';
+const PAGE_PV_MARKER = 'busuanzi_value_page_pv';
+const SEARCH_MARKER = 'search-button';
 
 // lockfile 中的包地址必须来自这个公共源
 const PUBLIC_REGISTRY = 'https://registry.npmjs.org/';
 
-// 关于页相对 public/ 的路径
-const ABOUT_PAGE = 'about/index.html';
+// 主题自带的示例内容：出现在生成结果里，就说明有默认值没有改
+const SAMPLE_MARKERS = [
+  'This is my Blog',
+  'github.com/xxxxxx',
+  'Follow Me',
+];
 
-// 读取 _config.yml 中某个单行配置项的值（去掉行尾注释与两侧引号），例如 root、author
+// 页面允许引用的外部资源地址前缀。除此之外的脚本与样式必须由站点自身提供
+const EXTERNAL_ASSETS_ALLOWED = [
+  '//busuanzi.ibruce.info/',
+];
+
+// 读取 _config.yml 中某个单行配置项的值（去掉行尾注释与两侧引号），例如 root
 function readSetting(siteDir, key) {
   const config = readFileSync(join(siteDir, '_config.yml'), 'utf8');
   const match = config.match(new RegExp(`^${key}:[ \\t]*(.+)$`, 'm'));
@@ -50,7 +60,16 @@ function parseFrontMatter(markdown) {
   };
   const title = pick('title');
   const comments = pick('comments').toLowerCase() !== 'false';
-  return { title, comments };
+  const description = pick('description');
+  return { title, comments, description };
+}
+
+// 把页面或摘要里的文字整理成便于比较的纯文本：去掉标签、还原常见的 HTML 转义、合并空白
+function toPlainText(text) {
+  return text.replace(/<[^>]*>/g, '')
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'").replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&')
+    .replace(/\s+/g, ' ').trim();
 }
 
 // 列出 source/_posts 下的全部文章
@@ -141,6 +160,26 @@ function urlExists(publicDir, root, url) {
   return statSync(file).isFile() || existsSync(join(file, 'index.html'));
 }
 
+// 列出页面用 <script src> 与 <link rel="stylesheet" href> 引用的、既不由站点自身提供、也不在允许清单里的资源。
+// <link> 只看样式表：canonical 等其他类型的 link 指向的是页面地址，不是资源
+function listDisallowedAssets(html, root) {
+  const urls = [];
+  for (const found of html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["']/g)) {
+    urls.push(found[1]);
+  }
+  for (const found of html.matchAll(/<link\b[^>]*>/g)) {
+    if (!/\brel=["']stylesheet["']/.test(found[0])) {
+      continue;
+    }
+    const href = found[0].match(/\bhref=["']([^"']+)["']/);
+    if (href) {
+      urls.push(href[1]);
+    }
+  }
+  return urls.filter((url) => !url.startsWith(root)
+    && !EXTERNAL_ASSETS_ALLOWED.some((prefix) => url.startsWith(prefix)));
+}
+
 /**
  * 对站点目录执行自检。
  * Implements: AC-10、AC-11、AC-17；并为 AC-04、AC-06、AC-08 提供部分证据（这些条目的其余部分由人工验证）
@@ -149,7 +188,6 @@ function urlExists(publicDir, root, url) {
  */
 export function runChecks({ siteDir }) {
   const root = readSetting(siteDir, 'root');
-  const author = readSetting(siteDir, 'author');
   let passed = 0;
   const failures = [];
   const check = (ok, message) => {
@@ -183,7 +221,7 @@ export function runChecks({ siteDir }) {
   }
 
   // V-06：每篇文章都能在搜索索引中找到，并且有对应的文章页
-  const searchIndex = publicFile('local-search.xml');
+  const searchIndex = publicFile('search.xml');
   const entries = existsSync(searchIndex)
     ? readSearchEntries(readFileSync(searchIndex, 'utf8'))
     : [];
@@ -191,7 +229,7 @@ export function runChecks({ siteDir }) {
   for (const post of readPosts(siteDir)) {
     const entry = entries.find((item) => item.title === post.title);
     if (!entry) {
-      failures.push(`搜索索引 public/local-search.xml 中缺少文章: ${post.title}`);
+      failures.push(`搜索索引 public/search.xml 中缺少文章: ${post.title}`);
       continue;
     }
     if (!entry.url.startsWith(root)) {
@@ -217,22 +255,38 @@ export function runChecks({ siteDir }) {
     check(html.includes(SEARCH_MARKER), `首页 public/${home} 缺少搜索入口标记 ${SEARCH_MARKER}`);
     check(html.includes(SITE_PV_MARKER), `首页 public/${home} 缺少站点访问量标记 ${SITE_PV_MARKER}`);
     check(!html.includes(doubledRoot), `首页 public/${home} 出现重复的根路径 ${doubledRoot}`);
+
+    // V-13：写了摘要（文件头 description）的文章，首页列表要显示它的摘要
+    const homeText = toPlainText(html);
+    for (const { post } of postPages) {
+      if (post.description) {
+        check(homeText.includes(toPlainText(post.description)), `首页 public/${home} 没有显示文章「${post.title}」的摘要: ${post.description}`);
+      }
+    }
   }
 
-  // 关于页显示的名称应是站点作者，而不是主题自带的名称
-  if (existsSync(publicFile(ABOUT_PAGE))) {
-    const html = readFileSync(publicFile(ABOUT_PAGE), 'utf8');
-    const name = html.match(/<div class="about-name">([^<]*)<\/div>/);
-    check(name !== null && name[1].trim() === author, `关于页 public/${ABOUT_PAGE} 显示的名称不是站点作者「${author}」`);
-  }
-
-  // V-03：全部必需页面与各文章页引用的站内地址都有对应的文件
+  // V-03、V-11、V-12：检查范围是全部必需页面与各文章页
   const pages = [...REQUIRED_PAGES, ...postPages.map((item) => item.rel)]
     .filter((rel) => existsSync(publicFile(rel)));
   for (const rel of pages) {
+    if (!rel.endsWith('.html')) {
+      continue;
+    }
     const html = readFileSync(publicFile(rel), 'utf8');
+
+    // V-03：引用的站内地址都有对应的文件
     for (const url of listInternalUrls(html, root)) {
       check(urlExists(publicDir, root, url), `站内地址不存在: ${url}（引用于 public/${rel}）`);
+    }
+
+    // V-11：没有残留主题自带的示例内容
+    for (const marker of SAMPLE_MARKERS) {
+      check(!html.includes(marker), `页面 public/${rel} 残留主题的示例内容: ${marker}`);
+    }
+
+    // V-12：脚本与样式由站点自身提供，外部资源只允许清单里的
+    for (const url of listDisallowedAssets(html, root)) {
+      check(false, `页面 public/${rel} 引用了允许清单之外的外部资源: ${url}`);
     }
   }
 

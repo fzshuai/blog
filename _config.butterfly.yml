@@ -1,0 +1,75 @@
+# Butterfly 主题覆盖配置
+# 这里只写需要覆盖主题默认值的项；完整的配置项与说明见：
+#   node_modules/hexo-theme-butterfly/_config.yml
+#   https://butterfly.js.org/
+# 注意：同一个键在本文件里只能出现一次，否则生成站点时会报 YAML 重复键错误。
+
+# 导航栏菜单。格式：名称: 链接 || 图标
+menu:
+  首页: / || fas fa-home
+  归档: /archives/ || fas fa-archive
+  标签: /tags/ || fas fa-tags
+  分类: /categories/ || fas fa-th
+  关于: /about/ || fas fa-user
+
+# 首页文章列表的卡片：显示标签；文章写了 description（摘要）就显示它，没写则自动截取正文开头。
+# 主题默认不显示标签，而且总是自动截取正文、不使用摘要
+post_meta:
+  page:
+    tags: true
+
+index_post_content:
+  method: 2
+
+# 头像：先用 GitHub 头像，以后可以换成本地图片路径
+avatar: https://github.com/fzshuai.png
+
+# 浏览器标签页上的图标。主题配置的默认值是 /img/favicon.png，但主题包里只有 favicon.ico，
+# 照默认值会得到一个坏链，所以这里显式指向存在的文件。想用自己的图标时改这里
+favicon: /img/favicon.ico
+
+# 文章页底部的评论区。utterances：读者用 GitHub 账号登录后评论，评论保存在仓库的 Issues 中。
+# 使用前需要先为 GitHub 仓库安装 utterances 应用，步骤见 README.md
+comments:
+  use: Utterances
+
+utterances:
+  # 存放评论的公开仓库
+  repo: fzshuai/blog
+  # 每篇文章按页面地址对应一个 issue
+  issue_term: pathname
+
+# 站内搜索：主题的本地搜索，索引由站点配置（_config.yml）里 search 段对应的插件产出。
+# 只匹配文章的标题和正文；分类、标签通过分类页、标签页浏览
+search:
+  use: local_search
+
+# “页面不存在”提示页。主题默认不生成 404 页
+error_404:
+  enable: true
+  subtitle: 页面不存在
+  background: /img/error-page.png
+
+# 第三方库由站点自身提供（需要 hexo-butterfly-extjs 插件），不依赖外部 CDN
+CDN:
+  third_party_provider: local
+
+# 文章底部不显示版权声明。主题默认显示 CC BY-NC-SA 4.0 许可
+post_copyright:
+  enable: false
+
+# 页脚的起始年份
+footer:
+  owner:
+    since: 2026
+
+# 侧栏
+aside:
+  # 关闭公告卡片。主题默认文案是 “This is my Blog”
+  card_announcement:
+    enable: false
+  # 作者卡片里的按钮：指向博主的 GitHub 主页。主题默认指向一个示例地址
+  card_author:
+    button:
+      text: GitHub
+      link: https://github.com/fzshuai

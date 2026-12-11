@@ -81,7 +81,9 @@ meta_generator: true
 date_format: YYYY-MM-DD
 time_format: HH:mm:ss
 ## updated_option supports 'mtime', 'date', 'empty'
-updated_option: 'mtime'
+## 用 'date'：没写 updated 的文章，更新时间等于发表时间。
+## 不用 'mtime'：它取文件修改时间，而每次发布时 GitHub 都是全新检出，所有文章的更新时间会变成发布那一刻
+updated_option: 'date'
 
 # Pagination
 ## Set per_page to 0 to disable pagination
@@ -97,4 +99,11 @@ ignore:
 # Extensions
 ## Plugins: https://hexo.io/plugins/
 ## Themes: https://hexo.io/themes/
-theme: fluid # 通过 npm 安装，覆盖配置写在 _config.fluid.yml
+theme: butterfly # 通过 npm 安装，覆盖配置写在 _config.butterfly.yml
+
+# 搜索索引：供主题的本地搜索使用，由 hexo-generator-search 插件在生成站点时产出
+search:
+  path: search.xml
+  field: post
+  content: true
+  format: html
