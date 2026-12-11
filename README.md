@@ -188,7 +188,7 @@ Hexo 的报错信息里会带文件路径。也可以运行 `npm run check` 查�
 - 顶部的大图：`index_img`（首页）和 `default_top_img`（其余页面），目前都指向自制的 `header.svg`。想换成自己的照片，把图片放进 `source/images/`，再把这两项改成 `/images/文件名.jpg`；两项都删掉就是主题默认的纯色背景
 - 页面底层的背景：`background`，目前是自制的几何图案 `background.svg`；删掉这一项就是纯白
 - 头像：`avatar.img`，目前指向 `source/images/avatar.png`。换头像时把新图片放进 `source/images/`（建议用正方形），再改这一项的地址。注意 `img` 必须写在 `avatar` 下面
-- 站点图标（浏览器标签页上的小图）：`favicon`，目前用主题自带的一张
+- 站点图标（浏览器标签页上的小图）：`favicon`，目前是 `source/images/favicon.ico`，由头像图片生成；`apple_touch_icon` 是苹果设备添加到主屏幕时用的图标，直接用头像图片
 
 改完主题配置后，线上要重新提交、推送才会生效；本机预览需要先清缓存（见“本地预览”一节）。
 

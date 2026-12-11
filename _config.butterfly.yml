@@ -61,9 +61,11 @@ default_top_img: /images/header.svg
 # 页面底层的背景：自制的浅色几何图案
 background: /images/background.svg
 
-# 浏览器标签页上的图标。主题配置的默认值是 /img/favicon.png，但主题包里只有 favicon.ico，
-# 照默认值会得到一个坏链，所以这里显式指向存在的文件。想用自己的图标时改这里
-favicon: /img/favicon.ico
+# 浏览器标签页上的网站图标：由头像图片生成的 favicon.ico（内含 16～128 像素五种尺寸，浏览器按场合选用）。
+# 苹果设备添加到主屏幕时用的图标不支持 .ico，所以单独用头像图片。
+# 主题配置的默认值是 /img/favicon.png，但主题包里只有 favicon.ico，照默认值会得到一个坏链。想换图标时改这两项
+favicon: /images/favicon.ico
+apple_touch_icon: /images/avatar.png
 
 # 文章页底部的评论区。utterances：读者用 GitHub 账号登录后评论，评论保存在仓库的 Issues 中。
 # 使用前需要先为 GitHub 仓库安装 utterances 应用，步骤见 README.md
