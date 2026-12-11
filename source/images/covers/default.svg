@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" role="img" aria-label="默认封面：浅色几何背景上的文档图案">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffd3ea"/>
+      <stop offset="0.5" stop-color="#e6d9ff"/>
+      <stop offset="1" stop-color="#cfe6ff"/>
+    </linearGradient>
+    <linearGradient id="ink" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a4451"/>
+      <stop offset="1" stop-color="#0b7f8c"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="500" fill="url(#bg)"/>
+
+  <!-- 几何色块 -->
+  <g fill-opacity="0.5">
+    <polygon points="0,0 260,0 0,230" fill="#ffb3d9"/>
+    <polygon points="800,0 800,250 560,0" fill="#b9a6ff"/>
+    <polygon points="0,500 0,330 300,500" fill="#a8d4ff"/>
+    <polygon points="800,500 520,500 800,300" fill="#ffc2e2"/>
+  </g>
+
+  <!-- 文档图形 -->
+  <g transform="translate(300 95)">
+    <path d="M40 0h130l70 70v300a18 18 0 0 1-18 18H40a18 18 0 0 1-18-18V18A18 18 0 0 1 40 0z" fill="#ffffff"/>
+    <path d="M170 0l70 70h-56a14 14 0 0 1-14-14z" fill="#cfe6ff"/>
+    <g fill="url(#ink)">
+      <rect x="62" y="112" width="170" height="14" rx="7"/>
+      <rect x="62" y="152" width="200" height="12" rx="6" opacity="0.45"/>
+      <rect x="62" y="182" width="180" height="12" rx="6" opacity="0.45"/>
+      <rect x="62" y="212" width="196" height="12" rx="6" opacity="0.45"/>
+      <rect x="62" y="242" width="150" height="12" rx="6" opacity="0.45"/>
+    </g>
+    <circle cx="212" cy="318" r="34" fill="#ffb3d9"/>
+    <path d="M197 318l11 11 20-23" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

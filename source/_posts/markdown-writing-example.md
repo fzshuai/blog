@@ -4,6 +4,8 @@ date: 2026-12-10 10:00:00
 categories: [教程]
 tags: [Markdown, Hexo]
 description: 用一篇文章演示标题、列表、表格、代码块等常用写法，可作为写新文章时的参照。
+cover: /images/covers/markdown.svg
+top_img: /images/header.svg
 ---
 这是一篇示例文章，用来演示博客里常用的 Markdown 写法。写新文章时可以照着这篇的文件头和正文来写。
 
@@ -16,6 +18,8 @@ description: 用一篇文章演示标题、列表、表格、代码块等常用�
 - `categories`：分类，一般填一个
 - `tags`：标签，可以填多个
 - `description`：摘要，显示在首页的文章列表里；不填则自动截取正文开头
+- `cover`：封面图，显示在首页卡片的左侧或右侧；不填则使用默认封面
+- `top_img`：文章页顶部的大图；这里固定用站点统一的头图
 
 ## 常用排版
 

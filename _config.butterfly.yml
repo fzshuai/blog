@@ -21,8 +21,38 @@ post_meta:
 index_post_content:
   method: 2
 
-# 头像：不设置时用主题自带的蝴蝶图标（与主题官网一致）。想用自己的头像时，取消下面一行的注释并改成图片路径
-# avatar: /images/avatar.png
+# 头像：自己提供的正方形图片，存放在 source/images/。
+# 注意 img 必须写在 avatar 下面（主题只认这种结构）；effect 为 true 时鼠标移上去头像会旋转
+avatar:
+  img: /images/avatar.png
+  effect: false
+
+# 首页站点标题下方的动态文案：打字机效果，打乱顺序循环播放。想增删文案，编辑 sub 下面的各行即可
+subtitle:
+  enable: true
+  # 打字机效果
+  effect: true
+  # 不使用第三方文案接口，文案全部来自下面的 sub
+  source: false
+  sub:
+    - 把不懂的弄懂，把懂了的写下来。
+    - 每天进步一点点，时间会给出答案。
+    - 慢一点没关系，别停下就好。
+    - 今天写下的每一行，都是写给未来自己的礼物。
+    - 保持好奇，保持热爱。
+    - 遇到问题，说明学习正在发生。
+    - 种一棵树最好的时间是十年前，其次是现在。
+    - 路虽远，行则将至；事虽难，做则必成。
+    - 心里有光，脚下就有路。
+    - 与其等待灵感，不如动手开始。
+  # 打字机的参数：shuffle 打乱顺序，loop 循环播放，其余是打字与删除的速度（毫秒）
+  typed_option:
+    shuffle: true
+    loop: true
+    typeSpeed: 80
+    backSpeed: 40
+    backDelay: 2600
+    startDelay: 300
 
 # 页面顶部的大图：首页用 index_img，其余页面用 default_top_img。这两张是自制的矢量图，存放在 source/images/
 index_img: /images/header.svg
@@ -60,6 +90,11 @@ error_404:
 # 第三方库由站点自身提供（需要 hexo-butterfly-extjs 插件），不依赖外部 CDN
 CDN:
   third_party_provider: local
+
+# 文章封面：显示在首页卡片的左侧或右侧。文章没有写封面时用下面这张默认封面；
+# 给单篇文章指定封面，在它的文件头写 cover: /images/文件名.svg（或 .jpg、.png）
+cover:
+  default_cover: /images/covers/default.svg
 
 # 文章底部不显示版权声明。主题默认显示 CC BY-NC-SA 4.0 许可
 post_copyright:

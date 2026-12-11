@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" role="img" aria-label="终端窗口图案的封面">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5b6cff"/>
+      <stop offset="0.55" stop-color="#a95cf5"/>
+      <stop offset="1" stop-color="#ff8fb8"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <circle cx="110" cy="90" r="150" fill="#ffffff" opacity="0.08"/>
+  <circle cx="700" cy="430" r="170" fill="#ffffff" opacity="0.08"/>
+
+  <!-- 终端窗口 -->
+  <rect x="130" y="170" width="430" height="250" rx="18" fill="#17132b"/>
+  <rect x="130" y="170" width="430" height="54" rx="18" fill="#241e40"/>
+  <rect x="130" y="206" width="430" height="18" fill="#241e40"/>
+  <circle cx="165" cy="197" r="8" fill="#ff5f57"/>
+  <circle cx="190" cy="197" r="8" fill="#febc2e"/>
+  <circle cx="215" cy="197" r="8" fill="#28c840"/>
+
+  <text x="165" y="278" font-family="Consolas, Menlo, monospace" font-size="30" fill="#8bffd9">&gt;_</text>
+  <text x="165" y="340" font-family="Consolas, Menlo, monospace" font-size="36" font-weight="bold" fill="#ffffff">Hello, World!</text>
+  <rect x="165" y="362" width="18" height="32" fill="#8bffd9"/>
+
+  <!-- 对话气泡 -->
+  <rect x="530" y="100" width="200" height="116" rx="28" fill="#ffffff"/>
+  <path d="M566 212l-12 38 46-38z" fill="#ffffff"/>
+  <text x="630" y="178" font-family="Segoe UI, Arial, sans-serif" font-size="50" font-weight="bold" fill="#7b5cf0" text-anchor="middle">Hi!</text>
+
+  <!-- 星光 -->
+  <g fill="#ffffff">
+    <path d="M690 270l6 16 16 6-16 6-6 16-6-16-16-6 16-6z" opacity="0.9"/>
+    <path d="M600 440l4 11 11 4-11 4-4 11-4-11-11-4 11-4z" opacity="0.6"/>
+    <circle cx="95" cy="300" r="5" opacity="0.7"/>
+    <circle cx="700" cy="80" r="4" opacity="0.6"/>
+  </g>
+</svg>
