@@ -1,20 +1,23 @@
 # Fzshuai 的博客
 
-基于 [Hexo](https://hexo.io/) 与 [Fluid](https://github.com/fluid-dev/hexo-theme-fluid) 的个人博客。文章以 Markdown 书写，推送到 `source` 分支后由 GitHub Actions 自动生成站点并发布到 GitHub Pages。
+基于 [Hexo](https://hexo.io/) 与 [Butterfly](https://github.com/jerryc127/hexo-theme-butterfly) 的个人博客。文章以 Markdown 书写，推送到 `source` 分支后由 GitHub Actions 自动生成站点并发布到 GitHub Pages。
 
 - 线上地址：<https://fzshuai.github.io/blog/>
-- 源码分支：`source`。仓库里只有这一个分支，保存的是文章与配置，不含生成结果
+- 博客内容分支：`source`，保存文章与配置，不含生成结果。日常提交和推送都用它
+- 仓库里另有一个 `main` 分支，是建仓库时自动生成的（只有 LICENSE 和一个简短的 README），目前是默认分支，与博客内容无关
 
 ## 目录结构
 
 | 路径 | 用途 |
 |---|---|
 | `.github/workflows/pages.yml` | 自动发布流程 |
-| `_config.yml` | 站点配置：标题、副标题、作者、语言、地址 |
-| `_config.fluid.yml` | 主题配置，只写需要覆盖的项；完整的配置项见 `node_modules/hexo-theme-fluid/_config.yml` |
+| `_config.yml` | 站点配置：标题、副标题、作者、语言、地址、搜索索引设置 |
+| `_config.butterfly.yml` | 主题配置，只写需要覆盖的项；完整的配置项见 `node_modules/hexo-theme-butterfly/_config.yml` |
 | `scaffolds/post.md` | 新建文章时使用的文件头模板 |
 | `source/_posts/` | 文章（Markdown） |
 | `source/about/index.md` | 关于页 |
+| `source/tags/index.md` | 标签页（导航栏“标签”的入口） |
+| `source/categories/index.md` | 分类页（导航栏“分类”的入口） |
 | `source/images/` | 图片（按需自行创建） |
 | `tools/check-site.mjs` | 自检脚本，检查生成结果是否完整 |
 | `tools/check-site.test.mjs` | 自检脚本的测试 |
@@ -58,7 +61,7 @@ title: Markdown 写法示例
 date: 2026-12-10 10:00:00
 categories: [教程]
 tags: [Markdown, Hexo]
-excerpt: 显示在首页文章列表里的摘要。
+description: 显示在首页文章列表里的摘要。
 ---
 ```
 
@@ -68,7 +71,7 @@ excerpt: 显示在首页文章列表里的摘要。
 | `date` | 是 | 发表日期，`hexo new` 会自动填写 |
 | `categories` | 否 | 分类，一般填一个 |
 | `tags` | 否 | 标签，可以填多个 |
-| `excerpt` | 否 | 摘要，显示在首页列表；不填则自动截取正文开头 |
+| `description` | 否 | 摘要，显示在首页列表；不填则自动截取正文开头 |
 | `comments` | 否 | 写 `comments: false` 可关闭这一篇文章的评论 |
 
 ### 插入图片
@@ -157,7 +160,7 @@ taskkill /f /pid <进程号>
 常见原因：
 
 - 文章文件头写错：两行 `---` 之间的内容格式有误（例如标题里的冒号没有用引号包住），日志会指出出错的文件。
-- 配置文件写错：`_config.yml` 或 `_config.fluid.yml` 中同一个键出现了两次。
+- 配置文件写错：`_config.yml` 或 `_config.butterfly.yml` 中同一个键出现了两次。
 - 自检未通过：日志中会逐条列出失败项，按提示修正。
 
 ### 部署失败，提示 Branch "source" is not allowed to deploy to github-pages
@@ -171,6 +174,16 @@ GitHub 的 `github-pages` 环境默认只允许默认分支部署。处理办法
 ### 本地生成报错，不知道是哪篇文章
 
 Hexo 的报错信息里会带文件路径。也可以运行 `npm run check` 查看具体的失败项。
+
+### 想换首页头图、头像或站点图标
+
+都在 `_config.butterfly.yml` 里改：
+
+- 头像：`avatar`，目前用的是 GitHub 头像地址，可以换成本地图片路径（把图片放进 `source/images/` 后写 `/images/文件名.png`）
+- 站点图标（浏览器标签页上的小图）：`favicon`，目前用主题自带的一张
+- 首页顶部的大图：加一项 `index_img: /images/文件名.jpg`，不加就是纯色背景
+
+改完先 `npm run server` 看效果。主题的全部可调项见 `node_modules/hexo-theme-butterfly/_config.yml`，里面有逐项说明。
 
 ### 访问量数字不显示或数值异常
 
@@ -188,4 +201,4 @@ Hexo 的报错信息里会带文件路径。也可以运行 `npm run check` 查�
 npm run check
 ```
 
-这条命令会生成站点并检查：必需的页面是否齐全、每篇文章是否有对应页面并进入搜索索引、站内链接是否有效、评论与访问量标记是否在位、依赖地址是否来自公共源。发布流程在发布前也会执行同样的检查。
+这条命令会生成站点并检查：必需的页面是否齐全、每篇文章是否有对应页面并进入搜索索引、站内链接是否有效、评论与访问量标记是否在位、页面里有没有残留主题自带的示例内容、脚本与样式是否由站点自身提供、依赖地址是否来自公共源。发布流程在发布前也会执行同样的检查。
