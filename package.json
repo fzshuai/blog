@@ -10,7 +10,7 @@
     "clean": "hexo clean",
     "server": "hexo server",
     "new": "hexo new",
-    "check": "hexo generate && node tools/check-site.mjs"
+    "check": "hexo clean && hexo generate && node tools/check-site.mjs"
   },
   "hexo": {
     "version": "8.1.2"
