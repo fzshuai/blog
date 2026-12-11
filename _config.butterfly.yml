@@ -115,3 +115,25 @@ aside:
     button:
       text: GitHub
       link: https://github.com/fzshuai
+
+# 注入到页面底部的脚本。
+# 访问统计用的不蒜子是第三方免费服务，接口并不稳定（曾长时间返回 502）。它失败时，页面上“本站访客数”“本站总浏览量”
+# 和文章的“浏览量”会留下一直转动的加载图标。下面这段脚本在 8 秒后把仍在加载的数字换成横线；
+# 接口恢复后，不蒜子的脚本会把数字填回去，不需要再改任何东西
+inject:
+  bottom:
+    - |
+      <script>
+        (function () {
+          var ids = ['busuanzi_value_site_pv', 'busuanzi_value_site_uv', 'busuanzi_value_page_pv'];
+          setTimeout(function () {
+            ids.forEach(function (id) {
+              var el = document.getElementById(id);
+              if (el && el.querySelector('.fa-spinner')) {
+                el.textContent = '—';
+                el.title = '访问统计服务暂时不可用';
+              }
+            });
+          }, 8000);
+        })();
+      </script>
