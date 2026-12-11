@@ -18,9 +18,11 @@
 | `source/about/index.md` | 关于页 |
 | `source/tags/index.md` | 标签页（导航栏“标签”的入口） |
 | `source/categories/index.md` | 分类页（导航栏“分类”的入口） |
-| `source/images/` | 图片（按需自行创建） |
+| `source/images/` | 站点用到的图片：头图 `header.svg`、底层背景 `background.svg`、头像 `avatar.png`；`covers/` 里是文章封面 |
+| `scripts/build_nav_menu.js` | 生成站点时自动生成导航栏的下拉菜单（归档、标签、分类） |
 | `tools/check-site.mjs` | 自检脚本，检查生成结果是否完整 |
 | `tools/check-site.test.mjs` | 自检脚本的测试 |
+| `tools/build_nav_menu.test.mjs` | 导航下拉生成脚本的测试 |
 | `package.json`、`package-lock.json` | 依赖与命令 |
 
 ## 环境要求
@@ -72,6 +74,8 @@ description: 显示在首页文章列表里的摘要。
 | `categories` | 否 | 分类，一般填一个 |
 | `tags` | 否 | 标签，可以填多个 |
 | `description` | 否 | 摘要，显示在首页列表；不填则自动截取正文开头 |
+| `cover` | 否 | 封面图，显示在首页卡片的左侧或右侧；不填则使用默认封面 |
+| `top_img` | 否 | 文章页顶部的大图；模板里固定填的是站点统一的头图 |
 | `comments` | 否 | 写 `comments: false` 可关闭这一篇文章的评论 |
 
 ### 插入图片
@@ -183,8 +187,24 @@ Hexo 的报错信息里会带文件路径。也可以运行 `npm run check` 查�
 
 - 顶部的大图：`index_img`（首页）和 `default_top_img`（其余页面），目前都指向自制的 `header.svg`。想换成自己的照片，把图片放进 `source/images/`，再把这两项改成 `/images/文件名.jpg`；两项都删掉就是主题默认的纯色背景
 - 页面底层的背景：`background`，目前是自制的几何图案 `background.svg`；删掉这一项就是纯白
-- 头像：目前不设置，显示主题自带的蝴蝶图标。想用自己的头像，把图片放进 `source/images/`，在配置里加一项 `avatar: /images/文件名.png`
+- 头像：`avatar.img`，目前指向 `source/images/avatar.png`。换头像时把新图片放进 `source/images/`（建议用正方形），再改这一项的地址。注意 `img` 必须写在 `avatar` 下面
 - 站点图标（浏览器标签页上的小图）：`favicon`，目前用主题自带的一张
+
+改完主题配置后，线上要重新提交、推送才会生效；本机预览需要先清缓存（见“本地预览”一节）。
+
+### 怎么给文章换封面
+
+把图片放进 `source/images/covers/`（或 `source/images/`），在文章文件头写上 `cover: /images/covers/文件名.svg`。不写 `cover` 的文章会使用默认封面，它的地址在 `_config.butterfly.yml` 的 `cover.default_cover` 里。
+
+### 首页标题下面那行不断变化的文字怎么改
+
+那是首页的动态文案，在 `_config.butterfly.yml` 的 `subtitle.sub` 里，一行一句，用打字机效果打乱顺序循环播放。想增删句子，直接编辑这个列表。
+
+### 导航栏的下拉菜单是怎么来的
+
+生成站点时，`scripts/build_nav_menu.js` 会根据文章自动生成：归档按年份列出，标签和分类按文章数从多到少列出，每项后面跟着文章数。新增文章、标签或分类后不需要改任何配置，下拉会自动更新。
+
+### 改了主题配置后页面没变化
 
 改完先 `npm run server` 看效果。主题的全部可调项见 `node_modules/hexo-theme-butterfly/_config.yml`，里面有逐项说明。
 
@@ -204,4 +224,10 @@ Hexo 的报错信息里会带文件路径。也可以运行 `npm run check` 查�
 npm run check
 ```
 
-这条命令会先清缓存、再生成站点，然后检查：必需的页面是否齐全、每篇文章是否有对应页面并进入搜索索引、站内链接是否有效、评论与访问量标记是否在位、页面里有没有残留主题自带的示例内容、脚本与样式是否由站点自身提供、依赖地址是否来自公共源。发布流程在发布前也会执行同样的检查。
+这条命令会先清缓存、再生成站点，然后检查：必需的页面是否齐全、每篇文章是否有对应页面并进入搜索索引、站内链接是否有效、评论与访问量标记是否在位、首页是否显示了文章的摘要与封面、头像是否是有效的图片、页面里有没有残留主题自带的示例内容、脚本与样式是否由站点自身提供、依赖地址是否来自公共源。发布流程在发布前也会执行同样的检查。
+
+自检脚本和导航下拉生成脚本各有自己的单元测试：
+
+```bash
+node --test tools/check-site.test.mjs tools/build_nav_menu.test.mjs
+```
