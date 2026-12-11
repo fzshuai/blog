@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" role="img" aria-label="深青蓝色调的抽象墨迹背景">
+  <defs>
+    <linearGradient id="base" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#04161f"/>
+      <stop offset="0.55" stop-color="#062933"/>
+      <stop offset="1" stop-color="#020b11"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.62">
+      <stop offset="0" stop-color="#2fd4c8" stop-opacity="0.36"/>
+      <stop offset="0.5" stop-color="#1596a0" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#1596a0" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="inkA" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#0b7f8c"/>
+      <stop offset="0.6" stop-color="#3fd9cc"/>
+      <stop offset="1" stop-color="#b6fff6"/>
+    </linearGradient>
+    <linearGradient id="inkB" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#12707e"/>
+      <stop offset="1" stop-color="#57e6da"/>
+    </linearGradient>
+    <!-- 中央压暗：站点标题显示在正中，深色底才能让白字看得清 -->
+    <radialGradient id="dim" cx="0.5" cy="0.5" r="0.46">
+      <stop offset="0" stop-color="#02121a" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#02121a" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="blurXL" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="70"/>
+    </filter>
+    <filter id="blurL" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="36"/>
+    </filter>
+    <filter id="blurM" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+    <filter id="blurS" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="4"/>
+    </filter>
+  </defs>
+
+  <rect width="1920" height="1080" fill="url(#base)"/>
+  <rect width="1920" height="1080" fill="url(#glow)"/>
+
+  <!-- 远处的大团墨雾 -->
+  <g filter="url(#blurXL)" opacity="0.6">
+    <ellipse cx="900" cy="580" rx="520" ry="230" fill="#0e8d98" opacity="0.45"/>
+    <ellipse cx="1250" cy="430" rx="380" ry="180" fill="#1aa9ae" opacity="0.35"/>
+    <ellipse cx="640" cy="430" rx="300" ry="160" fill="#0f6f80" opacity="0.4"/>
+  </g>
+
+  <!-- 主体墨团 -->
+  <g filter="url(#blurL)">
+    <path fill="url(#inkA)" opacity="0.85" d="M640 640C700 490 860 400 1010 420C1160 440 1240 350 1330 400C1420 450 1400 580 1300 630C1400 680 1380 780 1260 790C1140 800 1080 740 980 760C860 785 740 760 640 640Z"/>
+    <path fill="url(#inkB)" opacity="0.9" d="M520 440C560 350 680 310 760 360C800 330 880 340 890 400C900 460 820 480 760 460C700 500 560 500 520 440Z"/>
+    <path fill="#35c9c0" opacity="0.7" d="M1200 540C1280 490 1400 510 1450 580C1500 650 1440 720 1350 710C1280 760 1180 720 1200 540Z"/>
+    <path fill="#1b9fae" opacity="0.8" d="M760 720C820 670 940 680 980 740C1030 720 1110 750 1090 810C1070 860 960 870 900 840C820 870 720 810 760 720Z"/>
+  </g>
+
+  <!-- 上扬的丝絮 -->
+  <g fill="none" stroke-linecap="round" filter="url(#blurM)">
+    <path stroke="#5fe6da" stroke-width="16" stroke-opacity="0.4" d="M900 470C880 380 930 300 1010 260C1060 236 1100 200 1110 150"/>
+    <path stroke="#37cfc5" stroke-width="12" stroke-opacity="0.38" d="M1120 450C1140 360 1200 320 1260 270C1300 236 1310 190 1300 150"/>
+    <path stroke="#2bbdb6" stroke-width="10" stroke-opacity="0.34" d="M800 500C760 430 700 400 650 350C620 320 610 280 620 250"/>
+    <path stroke="#6feee2" stroke-width="9" stroke-opacity="0.3" d="M1240 560C1320 520 1360 450 1370 380C1376 340 1360 300 1340 280"/>
+  </g>
+
+  <!-- 近处的亮部细节（避开正中） -->
+  <g filter="url(#blurM)">
+    <path fill="#8ff7ec" opacity="0.32" d="M800 480C840 440 920 440 950 480C980 520 940 570 890 560C840 575 770 530 800 480Z"/>
+    <path fill="#d2fff9" opacity="0.22" d="M1080 640C1120 615 1180 630 1190 670C1200 710 1145 735 1105 712C1075 704 1060 665 1080 640Z"/>
+    <path fill="#4be0d4" opacity="0.3" d="M660 580C695 545 755 545 780 578C805 612 765 652 725 644C685 644 645 612 660 580Z"/>
+  </g>
+
+  <!-- 丝丝缕缕 -->
+  <g fill="none" stroke="#a9fcf2" stroke-linecap="round" filter="url(#blurS)">
+    <path stroke-width="3" stroke-opacity="0.35" d="M720 660C830 560 960 500 1120 500"/>
+    <path stroke-width="2.5" stroke-opacity="0.3" d="M790 730C920 640 1080 600 1250 640"/>
+    <path stroke-width="2" stroke-opacity="0.26" d="M860 790C980 720 1120 700 1240 740"/>
+    <path stroke-width="2" stroke-opacity="0.22" d="M960 380C1030 330 1120 310 1210 330"/>
+  </g>
+
+  <!-- 从顶部垂下的细线 -->
+  <g fill="none" stroke="#dffef9" stroke-linecap="round" filter="url(#blurS)">
+    <path stroke-width="2.5" stroke-opacity="0.7" d="M1240 0C1238 90 1232 180 1226 250"/>
+  </g>
+
+  <!-- 细小的颗粒 -->
+  <g fill="#c8fff8">
+    <circle cx="560" cy="650" r="4" opacity="0.5"/>
+    <circle cx="610" cy="710" r="2.5" opacity="0.4"/>
+    <circle cx="820" cy="830" r="3" opacity="0.45"/>
+    <circle cx="980" cy="870" r="2" opacity="0.35"/>
+    <circle cx="1180" cy="820" r="3.5" opacity="0.4"/>
+    <circle cx="1360" cy="750" r="2.5" opacity="0.4"/>
+    <circle cx="1470" cy="650" r="3" opacity="0.35"/>
+    <circle cx="1410" cy="340" r="2.5" opacity="0.4"/>
+    <circle cx="1150" cy="230" r="2" opacity="0.3"/>
+    <circle cx="1000" cy="200" r="2.5" opacity="0.35"/>
+    <circle cx="640" cy="290" r="2" opacity="0.3"/>
+    <circle cx="470" cy="530" r="3" opacity="0.35"/>
+    <circle cx="1190" cy="290" r="2" opacity="0.4"/>
+  </g>
+
+  <!-- 中央压暗 -->
+  <rect width="1920" height="1080" fill="url(#dim)"/>
+</svg>

@@ -21,8 +21,15 @@ post_meta:
 index_post_content:
   method: 2
 
-# 头像：先用 GitHub 头像，以后可以换成本地图片路径
-avatar: https://github.com/fzshuai.png
+# 头像：不设置时用主题自带的蝴蝶图标（与主题官网一致）。想用自己的头像时，取消下面一行的注释并改成图片路径
+# avatar: /images/avatar.png
+
+# 页面顶部的大图：首页用 index_img，其余页面用 default_top_img。这两张是自制的矢量图，存放在 source/images/
+index_img: /images/header.svg
+default_top_img: /images/header.svg
+
+# 页面底层的背景：自制的浅色几何图案
+background: /images/background.svg
 
 # 浏览器标签页上的图标。主题配置的默认值是 /img/favicon.png，但主题包里只有 favicon.ico，
 # 照默认值会得到一个坏链，所以这里显式指向存在的文件。想用自己的图标时改这里
