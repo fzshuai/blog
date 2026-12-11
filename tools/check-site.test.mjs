@@ -30,22 +30,30 @@ function page(body, head = '<link href="/blog/css/main.css"><script src="/blog/j
 // 首页正文的第一段是第一篇文章的摘要
 const FIRST_POST_DESCRIPTION = '这是第一篇文章的摘要。';
 
-// 首页文章卡片的封面与侧栏头像（写法与 Butterfly 主题的生成结果一致）
-const AVATAR_BLOCK = '<div class="avatar-img"><img src="/blog/images/avatar.png" alt="avatar"/></div>';
+// 首页文章卡片的封面（写法与 Butterfly 主题的生成结果一致；封面的链接同时指向对应的文章）
+const COVER_FIRST = '<div class="post_cover left"><a href="/blog/2026/12/10/first/"><img class="post-bg" src="/blog/images/covers/first.svg" alt="第一篇文章"></a></div>';
+const COVER_SECOND = '<div class="post_cover right"><a href="/blog/2026/12/10/second/"><img class="post-bg" src="/blog/images/covers/second.svg" alt="第二篇文章"></a></div>';
 const THIRD_COVER = `<div class="post_cover right"><a href="${THIRD_POST_URL}"><img class="post-bg" src="/blog/images/covers/third.svg" alt="第三篇文章"></a></div>`;
-const COVERS = [
-  '<div class="post_cover left"><a href="/blog/2026/12/10/first/"><img class="post-bg" src="/blog/images/covers/first.svg" alt="第一篇文章"></a></div>',
-  '<div class="post_cover right"><a href="/blog/2026/12/10/second/"><img class="post-bg" src="/blog/images/covers/second.svg" alt="第二篇文章"></a></div>',
-  THIRD_COVER,
-].join('');
+const COVERS = COVER_FIRST + COVER_SECOND + THIRD_COVER;
 
-// 首页正文：封面、头像、访问量标记、搜索入口、第一篇文章的摘要，
+// 首页的文章列表区域（Butterfly 的生成结果里，文章卡片都在 id 为 recent-posts 的元素内；摘要在卡片里面）
+const LIST = `<div id="recent-posts"><div class="wrapper">${COVERS}`
+  + `<div class="recent-post-info"><p>${FIRST_POST_DESCRIPTION}</p></div></div></div>`;
+
+// 侧栏的“最新文章”卡片：里面也有指向文章的链接，但它不是文章列表
+const WIDGET = `<div class="card-widget"><a href="/blog/2026/12/10/first/">第一篇文章</a>`
+  + `<a href="/blog/2026/12/10/second/">第二篇文章</a><a href="${THIRD_POST_URL}">第三篇文章</a></div>`;
+
+// 侧栏头像（写法与 Butterfly 主题的生成结果一致）
+const AVATAR_BLOCK = '<div class="avatar-img"><img src="/blog/images/avatar.png" alt="avatar"/></div>';
+
+// 首页正文：文章列表（封面与摘要）、头像、侧栏“最新文章”、访问量标记、搜索入口，
 // 以及一个中文分类的链接（地址是百分号编码的，对应磁盘上的中文目录）
 function homeBody({ pv = true, search = true } = {}) {
-  return `${COVERS}${AVATAR_BLOCK}`
+  return `${LIST}${AVATAR_BLOCK}${WIDGET}`
     + (pv ? `<span id="${SITE_PV_MARKER}"></span>` : '')
     + (search ? `<a id="${SEARCH_MARKER}">搜索</a>` : '')
-    + `<p>${FIRST_POST_DESCRIPTION}</p><a href="/blog/about/">关于</a>`
+    + `<a href="/blog/about/">关于</a>`
     + `<a href="/blog/categories/%E6%95%99%E7%A8%8B/">教程</a>`;
 }
 const HOME_BODY = homeBody();
@@ -132,6 +140,23 @@ test('正例：首页引用不蒜子计数脚本不算外部依赖（V-12）', (
   assert.deepEqual(result.failures, []);
 });
 
+test('反例：列表区域是空的时，即使侧栏有文章链接也算没有列出文章（R-W1）', (t) => {
+  // 真实页面的侧栏里也有指向各篇文章的链接，不能因为它们存在就认为文章出现在了列表里
+  const { siteDir } = createSite(t);
+  writeFileSync(join(siteDir, 'public/index.html'), page(homeBody().replace(LIST, `<div id="recent-posts"></div>`)));
+  const result = runChecks({ siteDir });
+  assert.ok(result.failures.some((failure) => failure.includes('没有列出任何文章')), result.failures.join('\n'));
+});
+
+test('正例：首页只列出部分文章时，不对未列出的文章判断摘要与封面（R-W1）', (t) => {
+  // 首页每页只列 10 篇：第二篇没有出现在首页上，即使它写了摘要，也不该被当成“首页没显示”
+  const { siteDir } = createSite(t);
+  writeFileSync(join(siteDir, 'source/_posts/second.md'), '---\ntitle: 第二篇文章\ndate: 2026-12-10 10:00:00\ncomments: false\ndescription: 这是第二篇文章的摘要。\n---\n正文\n');
+  writeFileSync(join(siteDir, 'public/index.html'), page(homeBody().replace(COVER_SECOND, '')));
+  const result = runChecks({ siteDir });
+  assert.deepEqual(result.failures, []);
+});
+
 // 反例：每个用例改动一处，预期自检指出对应的问题
 const negativeCases = [
   {
@@ -151,8 +176,13 @@ const negativeCases = [
   },
   {
     name: '首页有一张文章卡片没有封面（V-14）',
-    mutate: (site) => site.write('public/index.html', page(HOME_BODY.replace(THIRD_COVER, ''))),
+    mutate: (site) => site.write('public/index.html', page(HOME_BODY.replace(THIRD_COVER, `<a href="${THIRD_POST_URL}">第三篇文章</a>`))),
     expect: '文章卡片缺少封面',
+  },
+  {
+    name: '首页没有列出任何文章（R-W1）',
+    mutate: (site) => site.write('public/index.html', page(homeBody().replace(LIST, ''))),
+    expect: '没有列出任何文章',
   },
   {
     name: '首页没有头像（V-15）',

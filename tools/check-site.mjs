@@ -67,6 +67,30 @@ function parseFrontMatter(markdown) {
   return { title, comments, description };
 }
 
+// 取出从 startPattern 第一次匹配处开始的那个 div 的完整内容（含嵌套的 div）；找不到时返回空字符串。
+// 用开闭标记逐个配对来找到闭合位置，元素里嵌套多深都不会找错
+function elementHtml(html, startPattern) {
+  const start = html.search(startPattern);
+  if (start < 0) {
+    return '';
+  }
+  const tagPattern = /<div\b[^>]*>|<\/div>/g;
+  tagPattern.lastIndex = start;
+  let depth = 0;
+  let match;
+  while ((match = tagPattern.exec(html)) !== null) {
+    if (match[0] === '</div>') {
+      depth -= 1;
+      if (depth === 0) {
+        return html.slice(start, tagPattern.lastIndex);
+      }
+    } else {
+      depth += 1;
+    }
+  }
+  return html.slice(start);
+}
+
 // 把页面或摘要里的文字整理成便于比较的纯文本：去掉标签、还原常见的 HTML 转义、合并空白
 function toPlainText(text) {
   return text.replace(/<[^>]*>/g, '')
@@ -248,7 +272,7 @@ export function runChecks({ siteDir }) {
       failures.push(`缺少文章页: public/${rel}`);
       continue;
     }
-    postPages.push({ post, rel });
+    postPages.push({ post, rel, url: entry.url });
   }
 
   // V-02：首页有搜索入口与站点访问量标记，且没有重复的根路径
@@ -259,17 +283,23 @@ export function runChecks({ siteDir }) {
     check(html.includes(SITE_PV_MARKER), `首页 public/${home} 缺少站点访问量标记 ${SITE_PV_MARKER}`);
     check(!html.includes(doubledRoot), `首页 public/${home} 出现重复的根路径 ${doubledRoot}`);
 
+    // 首页是分页的，每一页只列出最近的一批文章，所以只对“列表里确实出现了的文章”做下面两项判断。
+    // 判断依据限定在文章列表区域（id 为 recent-posts 的元素）内：侧栏“最新文章”等位置也有指向文章的链接，不能算
+    const listHtml = elementHtml(html, /<div\b[^>]*\bid="recent-posts"/);
+    const listed = postPages.filter(({ url }) => listHtml.includes(`href="${url}"`));
+    check(postPages.length === 0 || listed.length > 0, `首页 public/${home} 没有列出任何文章`);
+
     // V-13：写了摘要（文件头 description）的文章，首页列表要显示它的摘要
-    const homeText = toPlainText(html);
-    for (const { post } of postPages) {
+    const homeText = toPlainText(listHtml);
+    for (const { post } of listed) {
       if (post.description) {
         check(homeText.includes(toPlainText(post.description)), `首页 public/${home} 没有显示文章「${post.title}」的摘要: ${post.description}`);
       }
     }
 
-    // V-14：每张文章卡片都有封面
+    // V-14：首页上每张文章卡片都有封面
     const coverCount = (html.match(/<div class="post_cover[\s"]/g) || []).length;
-    check(coverCount >= postPages.length, `首页 public/${home} 的文章卡片缺少封面: 共 ${postPages.length} 篇文章，只有 ${coverCount} 张封面`);
+    check(coverCount >= listed.length, `首页 public/${home} 的文章卡片缺少封面: 首页列出 ${listed.length} 篇文章，只有 ${coverCount} 张封面`);
 
     // V-15：头像是指向存在图片文件的地址（配置写错时主题会输出站点首页的地址，那是打不开的图片）
     const avatar = html.match(/<div class="avatar-img">\s*<img\b[^>]*\bsrc="([^"]+)"/);
