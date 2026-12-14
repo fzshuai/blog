@@ -18,11 +18,13 @@
 | `source/about/index.md` | 关于页 |
 | `source/tags/index.md` | 标签页（导航栏“标签”的入口） |
 | `source/categories/index.md` | 分类页（导航栏“分类”的入口） |
-| `source/images/` | 站点用到的图片：头图 `header.svg`、底层背景 `background.svg`、头像 `avatar.png`；`covers/` 里是文章封面 |
+| `source/images/` | 站点用到的图片：头图 `header.svg`、底层背景 `background.svg`、头像 `avatar.png`、网站图标 `favicon.ico`；`covers/` 里是文章封面 |
+| `source/js/visitor-stats.js` | 访问统计脚本：向计数服务的数据接口发请求，把访问量填到页面上 |
 | `scripts/build_nav_menu.js` | 生成站点时自动生成导航栏的下拉菜单（归档、标签、分类） |
 | `tools/check-site.mjs` | 自检脚本，检查生成结果是否完整 |
 | `tools/check-site.test.mjs` | 自检脚本的测试 |
 | `tools/build_nav_menu.test.mjs` | 导航下拉生成脚本的测试 |
+| `tools/visitor-stats.test.mjs` | 访问统计脚本的测试 |
 | `package.json`、`package-lock.json` | 依赖与命令 |
 
 ## 环境要求
@@ -77,6 +79,7 @@ description: 显示在首页文章列表里的摘要。
 | `cover` | 否 | 封面图，显示在首页卡片的左侧或右侧；不填则使用默认封面 |
 | `top_img` | 否 | 文章页顶部的大图；模板里固定填的是站点统一的头图 |
 | `comments` | 否 | 写 `comments: false` 可关闭这一篇文章的评论 |
+| `updated` | 否 | 更新时间。不写时与发表日期相同；修改过文章、想显示新的更新时间时才需要填 |
 
 ### 插入图片
 
@@ -112,12 +115,12 @@ git push
 
 ### 查看发布状态
 
-打开仓库的 Actions 页面：<https://github.com/fzshuai/blog/actions>。最新一条记录显示绿色对勾，表示发布成功。
+打开仓库的 Actions 页面：<https://github.com/fzshuai/blog/actions>。在左侧选择“发布到 GitHub Pages”这个流程，最新一条记录显示绿色对勾，表示发布成功。（Actions 页面上另有一个每次都会失败的“pages build and deployment”，那是 GitHub 自带的流程，与本博客无关，见“常见问题”。）
 
 ### 发布失败时怎么办
 
 1. 在 Actions 页面点开失败的那次运行，展开标红的步骤查看日志。
-2. 在本机修改后，先运行 `npm run check` 自测。
+2. 在本机修改后，先运行 `npm test` 和 `npm run check` 自测。
 3. 再次提交并推送。
 
 发布失败期间，线上保持上一次成功发布的版本，读者不受影响。
@@ -133,6 +136,8 @@ git push
 3. 点击 Install 完成安装。
 
 之后读者在任意文章的底部都能看到评论区。要关闭某一篇文章的评论，在它的文件头加上 `comments: false`。
+
+关于页、标签页、分类页默认不显示评论区（它们的文件头里写了 `comments: false`）。想让读者在关于页留言，删掉 `source/about/index.md` 文件头里的这一行即可。
 
 ## 常见问题
 
@@ -206,11 +211,29 @@ Hexo 的报错信息里会带文件路径。也可以运行 `npm run check` 查�
 
 ### 改了主题配置后页面没变化
 
-改完先 `npm run server` 看效果。主题的全部可调项见 `node_modules/hexo-theme-butterfly/_config.yml`，里面有逐项说明。
+Hexo 会缓存已编译的样式表，改了 `_config.butterfly.yml` 之后不一定马上生效：
+
+1. 按 Ctrl+C 停掉本地预览。
+2. 执行 `npm run clean` 清缓存。
+3. 重新执行 `npm run server`，并刷新浏览器。
+
+线上要重新提交、推送才会生效。另外，已访问过的浏览器会把样式表缓存 10 分钟，想马上看到新效果按 Ctrl+F5 强制刷新。
+
+主题还有大量可以调整的地方（配色、侧栏卡片、代码高亮、暗色模式等），全部可调项见 `node_modules/hexo-theme-butterfly/_config.yml`，里面有逐项说明；要修改哪一项，把它复制到 `_config.butterfly.yml` 里再改。
 
 ### 访问量数字不显示或数值异常
 
-访问统计来自不蒜子，它是第三方免费服务，偶尔不稳定，计数也可能被重置。本地预览时数字会偏大，属正常现象。它只用于页面展示，不影响其他功能。
+访问量（本站访客数、本站总浏览量、文章的浏览量）来自第三方免费计数服务 VerCount，不需要注册。页面上的数字由 `source/js/visitor-stats.js` 向它的数据接口请求得到。
+
+- 数字显示为横线：说明接口超过 15 秒没有返回或出了错。这是对方服务的波动，稍后会自动恢复，不影响页面其他内容。
+- 数字比预期小或被重置：免费服务不保证计数长期保留，它只用于页面展示。
+- 这个脚本会留下一个本地 Cookie（一年有效），只用来区分新访客和老访客。
+
+### Actions 页面里有一个红色的“pages build and deployment”
+
+那是 GitHub 自带的构建流程（用 Jekyll），不是本博客使用的发布流程。它从建仓库起就会在每次推送后运行，并且一定失败，因为本博客用的是 Hexo，Jekyll 找不到主题。它不影响网站。
+
+本博客使用的是名为“发布到 GitHub Pages”的流程，看它的结果即可。想让那个红叉不再出现：打开仓库的 Settings → Pages，把 **Build and deployment → Source** 设为 **GitHub Actions**。
 
 ### 评论区不显示
 
@@ -224,10 +247,12 @@ Hexo 的报错信息里会带文件路径。也可以运行 `npm run check` 查�
 npm run check
 ```
 
-这条命令会先清缓存、再生成站点，然后检查：必需的页面是否齐全、每篇文章是否有对应页面并进入搜索索引、站内链接是否有效、评论与访问量标记是否在位、首页是否显示了文章的摘要与封面、头像是否是有效的图片、页面里有没有残留主题自带的示例内容、脚本与样式是否由站点自身提供、依赖地址是否来自公共源。发布流程在发布前也会执行同样的检查。
+这条命令会先清缓存、再生成站点，然后检查：必需的页面是否齐全、每篇文章是否有对应页面并进入搜索索引、全部页面里的站内链接是否有效、图片地址是否指向图片文件、评论与访问量标记是否在位、首页是否显示了文章的摘要与封面、头像是否是有效的图片、页面里有没有残留主题自带的示例内容、脚本与样式是否由站点自身提供、依赖地址是否来自公共源。文章正文里的内容不参与“示例内容”和“外部资源”两项检查。发布流程在发布前也会执行同样的检查。
 
-自检脚本和导航下拉生成脚本各有自己的单元测试：
+自检脚本、导航下拉生成脚本和访问统计脚本各有自己的单元测试：
 
 ```bash
-node --test tools/check-site.test.mjs tools/build_nav_menu.test.mjs
+npm test
 ```
+
+发布流程在自检之前会先执行这些单元测试，测试不通过就不会发布。
