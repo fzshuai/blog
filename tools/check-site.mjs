@@ -35,9 +35,11 @@ const SAMPLE_MARKERS = [
   'Follow Me',
 ];
 
-// 页面允许引用的外部资源地址前缀。除此之外的脚本与样式必须由站点自身提供
+// 页面允许引用的外部资源地址前缀。除此之外的脚本与样式必须由站点自身提供。
+// 这里放的是访问统计服务 VerCount 的脚本地址。原用的不蒜子自 2026-12-11 起计数接口返回 502 或超时，
+// 已换成 VerCount：它填充的是相同的页面元素，只需要换脚本地址
 const EXTERNAL_ASSETS_ALLOWED = [
-  '//busuanzi.ibruce.info/',
+  'https://cn.vercount.one/',
 ];
 
 // 判断一个地址是否指向图片文件

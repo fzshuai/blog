@@ -13,8 +13,9 @@ const COMMENT_MARKER = 'https://utteranc.es/client.js';
 const SITE_PV_MARKER = 'busuanzi_value_site_pv';
 const PAGE_PV_MARKER = 'busuanzi_value_page_pv';
 const SEARCH_MARKER = 'search-button';
-// 不蒜子的计数脚本：页面里唯一允许出现的外部脚本
-const BUSUANZI_SCRIPT = '//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js';
+// 访问统计的脚本（VerCount）：页面标签里直接引用的外部脚本中，唯一允许出现的一个
+// （评论脚本和打字机脚本由主题的脚本在运行时加载，不在页面标签里）
+const COUNTER_SCRIPT = 'https://cn.vercount.one/js';
 
 const FIRST_POST = 'public/2026/12/10/first/index.html';
 const SECOND_POST = 'public/2026/12/10/second/index.html';
@@ -103,7 +104,7 @@ function createSite(t) {
   for (const name of ['first', 'second', 'third']) {
     write(`public/images/covers/${name}.svg`, '');
   }
-  write('public/index.html', page(HOME_BODY, `<script src="${BUSUANZI_SCRIPT}"></script>`));
+  write('public/index.html', page(HOME_BODY, `<script src="${COUNTER_SCRIPT}"></script>`));
   write(FIRST_POST, page(POST_BODY));
   write(SECOND_POST, page(`<span id="${PAGE_PV_MARKER}"></span>`));
   write(THIRD_POST, page(POST_BODY));
@@ -134,7 +135,7 @@ test('正例：目录名为中文的文章能被正确识别，不算缺少文�
   assert.ok(broken.failures.some((failure) => failure.includes(THIRD_POST)), broken.failures.join('\n'));
 });
 
-test('正例：首页引用不蒜子计数脚本不算外部依赖（V-12）', (t) => {
+test('正例：首页引用访问统计脚本（VerCount）不算外部依赖（V-12）', (t) => {
   const { siteDir } = createSite(t);
   const result = runChecks({ siteDir });
   assert.deepEqual(result.failures, []);
