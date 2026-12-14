@@ -207,6 +207,32 @@ function listDisallowedAssets(html, root) {
     && !EXTERNAL_ASSETS_ALLOWED.some((prefix) => url.startsWith(prefix)));
 }
 
+// 从页面中去掉从 startPattern 第一次匹配处开始的那个 div（连同它的全部内容）；找不到时原样返回
+function removeElement(html, startPattern) {
+  const outer = elementHtml(html, startPattern);
+  return outer ? html.replace(outer, '') : html;
+}
+
+// 列出目录下全部 HTML 页面的相对路径（含子目录）
+function listHtmlFiles(dir, prefix = '') {
+  const files = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+    if (entry.isDirectory()) {
+      files.push(...listHtmlFiles(join(dir, entry.name), rel));
+    } else if (entry.name.endsWith('.html')) {
+      files.push(rel);
+    }
+  }
+  return files.sort();
+}
+
+// 列出页面里 <img> 引用的站内图片地址
+function listImageSources(html, root) {
+  return Array.from(html.matchAll(/<img\b[^>]*\bsrc=["']([^"']+)["']/g), (found) => found[1])
+    .filter((url) => url.startsWith(root));
+}
+
 /**
  * 对站点目录执行自检。
  * Implements: AC-10、AC-11、AC-17；并为 AC-04、AC-06、AC-08 提供部分证据（这些条目的其余部分由人工验证）
@@ -301,33 +327,38 @@ export function runChecks({ siteDir }) {
     const coverCount = (html.match(/<div class="post_cover[\s"]/g) || []).length;
     check(coverCount >= listed.length, `首页 public/${home} 的文章卡片缺少封面: 首页列出 ${listed.length} 篇文章，只有 ${coverCount} 张封面`);
 
-    // V-15：头像是指向存在图片文件的地址（配置写错时主题会输出站点首页的地址，那是打不开的图片）
+    // V-15：头像是指向图片文件的地址。站内图片必须存在；网络地址（http、https 开头）只检查是不是图片文件。
+    // 主题配置写错时头像地址会变成站点首页，那是打不开的图片
     const avatar = html.match(/<div class="avatar-img">\s*<img\b[^>]*\bsrc="([^"]+)"/);
     const avatarUrl = avatar ? avatar[1] : '';
-    check(IMAGE_FILE.test(avatarUrl) && urlExists(publicDir, root, avatarUrl), `首页 public/${home} 的头像图片不存在或不是图片文件: ${avatarUrl || '（没有找到头像）'}`);
+    const avatarIsRemote = /^https?:\/\//i.test(avatarUrl);
+    check(IMAGE_FILE.test(avatarUrl) && (avatarIsRemote || urlExists(publicDir, root, avatarUrl)), `首页 public/${home} 的头像图片不存在或不是图片文件: ${avatarUrl || '（没有找到头像）'}`);
   }
 
-  // V-03、V-11、V-12：检查范围是全部必需页面与各文章页
-  const pages = [...REQUIRED_PAGES, ...postPages.map((item) => item.rel)]
-    .filter((rel) => existsSync(publicFile(rel)));
-  for (const rel of pages) {
-    if (!rel.endsWith('.html')) {
-      continue;
-    }
+  // V-03、V-11、V-12：检查范围是 public/ 下全部页面（首页、归档、分类、标签、关于、404、各文章页及分页）
+  for (const rel of listHtmlFiles(publicDir)) {
     const html = readFileSync(publicFile(rel), 'utf8');
 
     // V-03：引用的站内地址都有对应的文件
     for (const url of listInternalUrls(html, root)) {
       check(urlExists(publicDir, root, url), `站内地址不存在: ${url}（引用于 public/${rel}）`);
     }
+    // 图片地址必须是图片文件：指向一个存在的网页（例如站点首页）时，上面的检查发现不了
+    for (const url of listImageSources(html, root)) {
+      check(IMAGE_FILE.test(url.split(/[?#]/)[0]), `图片地址不是图片文件: ${url}（引用于 public/${rel}）`);
+    }
+
+    // 示例文案与外部资源只检查主题生成的部分：文章正文是博主自己写的内容，不在检查范围内
+    // （介绍 Butterfly 的文章，正文里就可能出现示例文案或外部脚本）
+    const shell = removeElement(html, /<div\b[^>]*\bid="article-container"/);
 
     // V-11：没有残留主题自带的示例内容
     for (const marker of SAMPLE_MARKERS) {
-      check(!html.includes(marker), `页面 public/${rel} 残留主题的示例内容: ${marker}`);
+      check(!shell.includes(marker), `页面 public/${rel} 残留主题的示例内容: ${marker}`);
     }
 
-    // V-12：脚本与样式由站点自身提供，外部资源只允许清单里的
-    for (const url of listDisallowedAssets(html, root)) {
+    // V-12：脚本与样式由站点自身提供
+    for (const url of listDisallowedAssets(shell, root)) {
       check(false, `页面 public/${rel} 引用了允许清单之外的外部资源: ${url}`);
     }
   }

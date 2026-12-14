@@ -159,6 +159,33 @@ test('正例：首页只列出部分文章时，不对未列出的文章判断�
   assert.deepEqual(result.failures, []);
 });
 
+// 正文容器的写法与 Butterfly 主题的生成结果一致：class 写在 id 前面，正文在文章页的最外层
+function article(body) {
+  return `<div class="post-content" id="article-container">${body}</div>`;
+}
+
+test('正例：文章正文里出现主题的示例文案，不算残留（R-S4）', (t) => {
+  // 博主写一篇介绍 Butterfly 配置的文章时，正文里完全可能出现这些字符串
+  const { siteDir } = createSite(t);
+  writeFileSync(join(siteDir, FIRST_POST), page(`${article('<p>This is my Blog, Follow Me</p><a href="https://github.com/xxxxxx">x</a>')}${POST_BODY}`));
+  const result = runChecks({ siteDir });
+  assert.deepEqual(result.failures.filter((failure) => failure.includes('残留')), []);
+});
+
+test('正例：文章正文里嵌入外部脚本，不算页面的外部依赖（R-S4）', (t) => {
+  const { siteDir } = createSite(t);
+  writeFileSync(join(siteDir, FIRST_POST), page(`${article('<script src="https://example.com/embed.js"></script>')}${POST_BODY}`));
+  const result = runChecks({ siteDir });
+  assert.deepEqual(result.failures.filter((failure) => failure.includes('外部资源')), []);
+});
+
+test('正例：头像使用网络地址时不算失败（R-S5）', (t) => {
+  const { siteDir } = createSite(t);
+  writeFileSync(join(siteDir, 'public/index.html'), page(HOME_BODY.replace('/blog/images/avatar.png', 'https://example.com/avatar.png')));
+  const result = runChecks({ siteDir });
+  assert.deepEqual(result.failures.filter((failure) => failure.includes('头像')), []);
+});
+
 // 反例：每个用例改动一处，预期自检指出对应的问题
 const negativeCases = [
   {
@@ -200,6 +227,26 @@ const negativeCases = [
     name: '头像图片不存在（V-15）',
     mutate: (site) => site.write('public/index.html', page(HOME_BODY.replace('/blog/images/avatar.png', '/blog/images/missing.png'))),
     expect: '头像图片不存在',
+  },
+  {
+    name: '正文之外的示例文案仍会被发现（R-S4）',
+    mutate: (site) => site.write(FIRST_POST, page(`${article('<p>正文</p>')}<div class="card-widget">This is my Blog</div>${POST_BODY}`)),
+    expect: '残留',
+  },
+  {
+    name: '标签详情页里的坏链接能被发现（R-S7）',
+    mutate: (site) => site.write('public/tags/Hexo/index.html', page('', '<link href="/blog/css/missing.css">')),
+    expect: '/blog/css/missing.css',
+  },
+  {
+    name: '归档月份页里的坏链接能被发现（R-S7）',
+    mutate: (site) => site.write('public/archives/2026/12/index.html', page('<a href="/blog/js/missing.js">x</a>')),
+    expect: '/blog/js/missing.js',
+  },
+  {
+    name: '图片地址不是图片文件（R-S5）',
+    mutate: (site) => site.write(FIRST_POST, page(`${POST_BODY}<img src="/blog/">`)),
+    expect: '图片地址不是图片文件',
   },
   {
     name: '首页没有显示文章的摘要（V-13）',
