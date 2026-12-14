@@ -10,6 +10,7 @@
     "clean": "hexo clean",
     "server": "hexo server",
     "new": "hexo new",
+    "test": "node --test tools/check-site.test.mjs tools/build_nav_menu.test.mjs tools/visitor-stats.test.mjs",
     "check": "hexo clean && hexo generate && node tools/check-site.mjs"
   },
   "hexo": {

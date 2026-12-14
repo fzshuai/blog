@@ -7,12 +7,6 @@ on:
     branches: [source]
   workflow_dispatch:
 
-# 最小权限：读取仓库内容、写入 Pages、校验部署来源
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
 # 同一时刻只跑一次发布，且不打断正在进行的发布
 concurrency:
   group: pages
@@ -21,6 +15,11 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # 最长 15 分钟，避免卡住
+    timeout-minutes: 15
+    # 构建只需要读取仓库内容
+    permissions:
+      contents: read
     steps:
       - name: 取出源码
         uses: actions/checkout@v7
@@ -36,6 +35,9 @@ jobs:
       - name: 安装依赖
         run: npm ci
 
+      - name: 单元测试
+        run: npm test
+
       - name: 生成站点并自检
         run: npm run check
 
@@ -50,6 +52,14 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # 只有 source 分支才部署（手动从其他分支触发时不部署）
+    if: github.ref == 'refs/heads/source'
+    # 最小权限：读取仓库内容、写入 Pages、校验部署来源
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
