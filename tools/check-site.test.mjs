@@ -13,9 +13,9 @@ const COMMENT_MARKER = 'https://utteranc.es/client.js';
 const SITE_PV_MARKER = 'busuanzi_value_site_pv';
 const PAGE_PV_MARKER = 'busuanzi_value_page_pv';
 const SEARCH_MARKER = 'search-button';
-// 访问统计的脚本（VerCount）：页面标签里直接引用的外部脚本中，唯一允许出现的一个
+// 访问统计脚本由站点自己提供：页面标签里不引用任何外部脚本
 // （评论脚本和打字机脚本由主题的脚本在运行时加载，不在页面标签里）
-const COUNTER_SCRIPT = 'https://cn.vercount.one/js';
+const COUNTER_SCRIPT = '/blog/js/visitor-stats.js';
 
 const FIRST_POST = 'public/2026/12/10/first/index.html';
 const SECOND_POST = 'public/2026/12/10/second/index.html';
@@ -99,6 +99,7 @@ function createSite(t) {
   write('public/categories/教程/index.html', page(''));
   write('public/css/main.css', '');
   write('public/js/main.js', '');
+  write('public/js/visitor-stats.js', '');
   write('public/img/default.png', '');
   write('public/images/avatar.png', '');
   for (const name of ['first', 'second', 'third']) {
@@ -135,7 +136,7 @@ test('正例：目录名为中文的文章能被正确识别，不算缺少文�
   assert.ok(broken.failures.some((failure) => failure.includes(THIRD_POST)), broken.failures.join('\n'));
 });
 
-test('正例：首页引用访问统计脚本（VerCount）不算外部依赖（V-12）', (t) => {
+test('正例：首页引用站内的访问统计脚本不算外部依赖（V-12）', (t) => {
   const { siteDir } = createSite(t);
   const result = runChecks({ siteDir });
   assert.deepEqual(result.failures, []);
@@ -282,6 +283,11 @@ const negativeCases = [
     name: '页面残留指向示例地址的链接（V-11）',
     mutate: (site) => site.write('public/index.html', page(`${HOME_BODY}<a href="https://github.com/xxxxxx">x</a>`)),
     expect: 'github.com/xxxxxx',
+  },
+  {
+    name: '首页引用了外部统计脚本（V-12）',
+    mutate: (site) => site.write('public/index.html', page(HOME_BODY, '<script src="https://cn.vercount.one/js"></script>')),
+    expect: 'https://cn.vercount.one/js',
   },
   {
     name: '首页引用了允许清单之外的外部脚本（V-12）',

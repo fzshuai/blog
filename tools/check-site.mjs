@@ -36,11 +36,9 @@ const SAMPLE_MARKERS = [
 ];
 
 // 页面允许引用的外部资源地址前缀。除此之外的脚本与样式必须由站点自身提供。
-// 这里放的是访问统计服务 VerCount 的脚本地址。原用的不蒜子自 2026-12-11 起计数接口返回 502 或超时，
-// 已换成 VerCount：它填充的是相同的页面元素，只需要换脚本地址
-const EXTERNAL_ASSETS_ALLOWED = [
-  'https://cn.vercount.one/',
-];
+// 目前名单是空的：主题的第三方库由站点自己提供，访问统计也改由站内脚本直接请求数据接口，
+// 页面标签里不需要引用任何外部脚本或样式
+const EXTERNAL_ASSETS_ALLOWED = [];
 
 // 判断一个地址是否指向图片文件
 const IMAGE_FILE = /\.(png|jpe?g|gif|svg|webp|avif|ico)(\?.*)?$/i;
