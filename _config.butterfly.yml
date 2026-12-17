@@ -54,8 +54,10 @@ subtitle:
     backDelay: 2600
     startDelay: 300
 
-# 页面顶部的大图：首页用 index_img，其余页面用 default_top_img。这两张是自制的矢量图，存放在 source/images/
-index_img: /images/header.svg
+# 页面顶部的大图：首页用 index_img，其余页面用 default_top_img。图片存放在 source/images/，
+# 换图时把新图片放进去，再把下面对应的地址改成 /images/文件名.jpg（或 .png、.svg）
+# 首页是一张 1920×1080 的图片；其余页面是自制的矢量图（文章页在各自的文件头里固定引用它）
+index_img: /images/home.jpg
 default_top_img: /images/header.svg
 
 # 页面底层的背景：自制的浅色几何图案

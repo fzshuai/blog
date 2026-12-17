@@ -18,7 +18,7 @@
 | `source/about/index.md` | 关于页 |
 | `source/tags/index.md` | 标签页（导航栏“标签”的入口） |
 | `source/categories/index.md` | 分类页（导航栏“分类”的入口） |
-| `source/images/` | 站点用到的图片：头图 `header.svg`、底层背景 `background.svg`、头像 `avatar.png`、网站图标 `favicon.ico`；`covers/` 里是文章封面 |
+| `source/images/` | 站点用到的图片：首页头图 `home.jpg`、其余页面的头图 `header.svg`、底层背景 `background.svg`、头像 `avatar.png`、网站图标 `favicon.ico`；`covers/` 里是文章封面 |
 | `source/js/visitor-stats.js` | 访问统计脚本：向计数服务的数据接口发请求，把访问量填到页面上 |
 | `scripts/build_nav_menu.js` | 生成站点时自动生成导航栏的下拉菜单（归档、标签、分类） |
 | `tools/check-site.mjs` | 自检脚本，检查生成结果是否完整 |
@@ -190,7 +190,7 @@ Hexo 的报错信息里会带文件路径。也可以运行 `npm run check` 查�
 
 外观由三张图决定，图都在 `source/images/` 目录里，相关的设置在 `_config.butterfly.yml`：
 
-- 顶部的大图：`index_img`（首页）和 `default_top_img`（其余页面），目前都指向自制的 `header.svg`。想换成自己的照片，把图片放进 `source/images/`，再把这两项改成 `/images/文件名.jpg`；两项都删掉就是主题默认的纯色背景
+- 顶部的大图：`index_img`（首页）和 `default_top_img`（其余页面）。首页目前是 `home.jpg`（一张 1920×1080 的图片），其余页面目前是自制的矢量图 `header.svg`（文章页在文件头的 `top_img` 里固定引用它）。想换成自己的照片，把图片放进 `source/images/`，再把对应的一项改成 `/images/文件名.jpg`；两项都删掉就是主题默认的纯色背景
 - 页面底层的背景：`background`，目前是自制的几何图案 `background.svg`；删掉这一项就是纯白
 - 头像：`avatar.img`，目前指向 `source/images/avatar.png`。换头像时把新图片放进 `source/images/`（建议用正方形），再改这一项的地址。注意 `img` 必须写在 `avatar` 下面
 - 站点图标（浏览器标签页上的小图）：`favicon`，目前是 `source/images/favicon.ico`，由头像图片生成；`apple_touch_icon` 是苹果设备添加到主屏幕时用的图标，直接用头像图片
